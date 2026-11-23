@@ -93,6 +93,8 @@ Treat these as separate targets. PortMaster ships distinct modules because audio
 
 For dArkOS, read [the dArkOS profile](cfw/darkos.md). It covers firmware identity, the EmulationStation service, PortMaster versions, RK3326 input and audio controls. Verify those details on the installed image; do not apply them to another ArkOS variant by name alone.
 
+For ROCKNIX, read [the ROCKNIX profile](cfw/rocknix.md) for InputPlumber stick centring, persistent units, stopping standalone emulators and profiling Azahar.
+
 ## Capture selection
 
 Choose the method that captures the application actually being tested:
