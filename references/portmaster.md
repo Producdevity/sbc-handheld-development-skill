@@ -61,11 +61,14 @@ Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files
 - Bundle a library only after `readelf`/`ldd` and target evidence show that supported CFWs do not provide a compatible one.
 - Record provenance and license terms for patches, runtimes, libraries, and assets.
 - Keep 32-bit and 64-bit dependencies separate and verify the interpreter and symbol-version requirements.
+- PortMaster's Mono runtime (`mono-sgen`) exports about 15,000 LLVM symbols. A Mesa that loads `libLLVM` binds to them and Mono ports crash with SIGSEGV in `SDL_CreateWindow` (DuoDeck, Arch Mesa 26.3.1, PortMaster 2026.11.17). A Mesa built with `-Dllvm=disabled` runs them.
 - For an in-game settings menu or a performance overlay (fps, frame time, CPU/GPU load, temperatures), use [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay). It is a static C library with a C ABI: the port passes SDL events to it and calls it right before each buffer swap. Add it only when the user asks for one.
 
 ## Controls
 
 `get_controls` and the frontend-generated SDL database are the compatibility layer. Do not replace them with device-model hardcoding.
+
+When `get_controls` does not know the controller it puts the whole `gamecontrollerdb.txt` (460 KB) into `SDL_GAMECONTROLLERCONFIG`, and `exec` fails because Linux limits one environment string to 128 KiB (DuoDeck, PortMaster 2026.11.17). Keep only the connected controllers' lines in the CFW module.
 
 Use native SDL game-controller input when the application supports it. Use gptokeyb for keyboard/mouse translation, controller emulation, text entry, or a managed exit chord. A `.gptk` mapping describes the game's logical actions. The firmware and PortMaster provide the physical-device mapping.
 
