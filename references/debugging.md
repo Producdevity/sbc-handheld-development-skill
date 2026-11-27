@@ -112,6 +112,7 @@ For PIE/shared-library addresses, obtain the live mappings and calculate the loa
 - Capture the application log, exit status, kernel message window, and matching binaries first.
 - For a crash, preserve a core only when storage and privacy permit; pair it with the exact executable and libraries.
 - For a SIGILL, compare the binary's instruction set with the CPU's `Features` line in `/proc/cpuinfo`. The H700's Cortex-A53 (RG35XX-H, muOS 2606.0) lists no `atomics` (LSE) or `lrcpc`; the RG DS's Cortex-A55 (ROCKNIX 20261101) lists both. Code built with inline LSE atomics (`-march=armv8.1-a` or later without outline atomics; for example Valve's arm64 Steam client) dies with SIGILL on the A53.
+- An ASTC texture with `GL_GENERATE_MIPMAP` set overruns Mesa's software mipmap path and crashes (Panfrost, Mesa 26.3.1 on DuoDeck); Mesa cannot encode ASTC. Ports that swap uploads for ASTC level 0 (for example `libtexture_astc.so`) need full mip chains or no automatic mipmaps.
 - For a hang, collect thread backtraces before killing the process.
 - Bound `strace` by syscall set, duration, and output size.
 - Use `perf` only if the target kernel permits it and the experiment needs sampling.
