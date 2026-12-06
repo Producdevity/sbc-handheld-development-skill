@@ -90,6 +90,9 @@ Startup and return to PyUI were verified on SpruceOS 4.3.3 on 2026-09-07:
    visible PyUI restoration. If handoff fails, remove only this test's queued
    file after checking its identity and whether the loop has consumed it.
 
+The same handoff worked on SpruceOS 4.6.0. Each run appends START/STOP events
+to `Saves/spruce/activity.jsonl`.
+
 This launches an item through the firmware loop; it does not prove physical
 menu navigation. It needs no persistent frontend modification. If the installed
 scripts lack this contract, do not improvise a process kill or a direct launch.
@@ -120,6 +123,22 @@ PortMaster can own DRM directly; on the measured build both KMS capture and
 `fbgrab` returned black while the process and initialization log were healthy.
 That is runtime evidence, not rendering proof. With PortMaster 2026.10.01-0433,
 KMS capture showed its dialogs and the LÖVE patcher.
+
+## ARMHF runtime
+
+Spruce gives 32-bit ports an armhf loader by overlaying `/usr` in
+`spruce/flip/setup_32bit_libs.sh`. On a SpruceOS 4.6.0 Flip with firmware
+`20250627233124` (kernel 5.10.160), `/proc/filesystems` had no `overlay`, the
+script logged "Overlay mount failed", and `/lib/ld-linux-armhf.so.3` and
+`/usr/lib32` were missing, so armhf binaries failed with "No such file or
+directory". Check both paths before blaming a port. To try a fix without
+changing the running system, use a private mount namespace
+(`busybox unshare -m --propagation private`).
+
+The armhf `libmali.so.1.9.0` in `Persistent/.32bit_chroot/usr/lib` is a GBM
+build (it exports `gbm_create_device`). On that Flip, a port presenting through
+native EGL ran while KMS and `fbgrab` captures stayed black; through SDL's
+KMSDRM driver, KMS capture showed the game.
 
 ## Performance measurements
 
