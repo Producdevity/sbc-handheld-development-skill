@@ -2,7 +2,7 @@
 
 Use the current upstream `PortMaster-New` instructions, PortMaster website documentation, `PortMaster-GUI` source, and recent accepted ports of the same engine/runtime. Installed CFW files win when they differ from upstream source.
 
-Read [PortMaster-New's AGENTS.md](https://github.com/PortsMaster/PortMaster-New/blob/main/AGENTS.md) before writing a launcher or package. Reviewers reject AI-built ports that break it without discussion.
+Read [PortMaster-New's AGENTS.md](https://github.com/PortsMaster/PortMaster-New/blob/main/AGENTS.md) and [CONTRIBUTING.md](https://github.com/PortsMaster/PortMaster-New/blob/main/CONTRIBUTING.md) before writing any code. Check "What may be ported" first: it decides whether the port is accepted at all and whether it goes to [PortMaster-MV-New](https://github.com/PortsMaster-MV/PortMaster-MV-New) instead. Reviewers reject AI-built ports that break these rules without discussion.
 
 ## Package contract
 
@@ -22,18 +22,18 @@ ports/<name>/
 
 Follow the exact current schema and builder rather than copying this sketch literally. Check:
 
-- lowercase payload directory and a correctly named top-level launcher;
-- `gameinfo.xml`, `port.json`, README, cover, and 640x480 screenshot agreement;
+- port and payload directory names as in AGENTS.md's port layout (new ports: lowercase, no separators) and a correctly named top-level launcher;
+- `gameinfo.xml`, `port.json`, README, cover, and screenshot agreement, with image sizes from AGENTS.md's pre-PR checklist;
 - flat license files for every bundled or linked component;
-- LF line endings for `.sh` and `.gptk` files;
+- LF line endings for `.sh`, `.ini` and `.gptk` files;
 - no `.DS_Store`, nested duplicate payload, `.gitkeep`, build cache, or source-control metadata;
-- no raw file over the current PortMaster size limit;
-- exact architecture, resolution, availability, and runtime metadata;
-- launcher committed as a regular file; repair executable bits for shipped target binaries at launch when needed;
+- no raw file over the current PortMaster size limit; `tools/build_data.py` splits larger files into `.part.NNN` chunks (50 MB by default);
+- exact architecture, resolution, availability, and runtime metadata. PortMaster hides a port whose `min_glibc` is newer than the device's glibc, and hides `exp: true` ports unless the user shows experimental ports; set `min_glibc` as CONTRIBUTING.md describes;
+- launcher committed as mode 644; repair executable bits for shipped target binaries at launch when needed;
 - launcher and patcher scripts free of one-CFW paths such as `/mnt/mmc`, `/storage/roms` or `ROMS/Ports`: derive paths from `$directory` and the game directory;
 - scripts no longer than recent accepted ports of the same type, with a reason for every non-standard line.
 
-Run PortMaster-New's current checks and official archive builder. Do not hand-build a zip if the project already integrates those tools.
+Check out only the port with `tools/pmsetup.sh` and build test zips with `tools/build_release.py --quick-build <port>`, as CONTRIBUTING.md describes. `build_release.py --do-check` fails on errors and on any warning, such as a genre outside PortMaster's list. It does not check image sizes, CRLF, symlinks, licenses or the size limit, and PR CI runs a script that is not in the repository, so run AGENTS.md's pre-PR checklist yourself. Do not hand-build a zip if the project already integrates those tools.
 
 ## Launcher contract
 
@@ -46,7 +46,7 @@ Use the established control-folder discovery. Then:
 5. derive the game directory from `/$directory/ports/...`;
 6. redirect only the app's own HOME/XDG/save paths;
 7. export `SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"` for SDL game-controller consumers;
-8. use `$GPTOKEYB` or `$GPTOKEYB2` only when the port needs translation or an exit chord;
+8. use `$GPTOKEYB2` for the exit chord and, with a `<portdir>.ini`, for key translation; classic `$GPTOKEYB` with a `.gptk` stays only in ports that already use it;
 9. call `pm_platform_helper` immediately before launching the executable;
 10. wait for the application and end through `pm_finish`.
 
@@ -70,11 +70,13 @@ Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files
 
 When `get_controls` does not know the controller it puts the whole `gamecontrollerdb.txt` (460 KB) into `SDL_GAMECONTROLLERCONFIG`, and `exec` fails because Linux limits one environment string to 128 KiB (DuoDeck, PortMaster 2026.11.17). Keep only the connected controllers' lines in the CFW module.
 
-Use native SDL game-controller input when the application supports it. Use gptokeyb for keyboard/mouse translation, controller emulation, text entry, or a managed exit chord. A `.gptk` mapping describes the game's logical actions. The firmware and PortMaster provide the physical-device mapping.
+Use native SDL game-controller input when the application supports it. Use gptokeyb2 for keyboard/mouse translation, controller emulation, text entry, or a managed exit chord. A `.ini` (gptokeyb2) or `.gptk` (classic gptokeyb) mapping describes the game's logical actions. The firmware and PortMaster provide the physical-device mapping.
 
-The gptokeyb exit chord (`doKillMode` in gptokeyb `src/util.cpp`, commit 5b1284e) runs `pkill -f` on the application, waits 3 s, then `pkill -9`. Save state on SIGTERM and exit within 3 s.
+gptokeyb2 creates virtual input devices only with `-c <file>.ini` (keyboard and mouse) or `-x` (keyboard, mouse and a controller). Without either it only watches for the exit chord: Start plus `HOTKEY`, which is Back unless set; PortMaster's `control.txt` sets `l3` or `guide` on some RK3326 devices. Classic gptokeyb creates a device only with `-c`, `xbox360`, `textinput` or `TEXTINPUTINTERACTIVE=Y`.
 
-Launchers start `$GPTOKEYB "name.aarch64"`, so `pgrep -f name.aarch64` also matches gptokeyb. Match the game itself with `^./name.aarch64`.
+The gptokeyb2 exit chord (`process_kill` in gptokeyb2 `src/util.c`, commit 647b46f) sends SIGKILL at once: `pkill -9` on the process name, or `kill -9` per `pgrep -f` match with `-X` or `NO_PKILL`. The game cannot save on the way out, so save as it plays. `pkill` without `-f` matches the 15-character kernel process name, so keep the binary name within 15 characters. Classic gptokeyb (`doKillMode` in gptokeyb `src/util.cpp`, commit 5b1284e) runs `pkill -f`, waits 3 s, then `pkill -9`.
+
+Launchers start `$GPTOKEYB2 "name.aarch64"` (or `$GPTOKEYB`), so `pgrep -f name.aarch64` also matches gptokeyb. Match the game itself with `^./name.aarch64`.
 
 ## Development deploys
 
@@ -148,7 +150,7 @@ SpruceOS's PortMaster integration is unofficial and its own documentation descri
 
 ## Submission matrix
 
-Use the current PortMaster-New matrix. At minimum distinguish:
+Test the CFW Tests and Resolution Tests checklists in PortMaster-New's [PR template](https://github.com/PortsMaster/PortMaster-New/blob/main/.github/PULL_REQUEST_TEMPLATE.md), and fill in its Authorship & Testing section, marking the parts an AI wrote. At minimum distinguish:
 
 - aarch64 and armhf;
 - glibc and older-kernel limitations;
@@ -163,7 +165,8 @@ Unsupported combinations belong in metadata and user documentation, backed by a 
 - <https://portmaster.games/porting.html>
 - <https://portmaster.games/packaging.html>
 - <https://portmaster.games/gptokeyb-documentation.html>
-- [PortMaster-New agent instructions](https://github.com/PortsMaster/PortMaster-New/blob/main/AGENTS.md)
+- [PortMaster-New agent instructions](https://github.com/PortsMaster/PortMaster-New/blob/main/AGENTS.md) and [contributing guide](https://github.com/PortsMaster/PortMaster-New/blob/main/CONTRIBUTING.md)
+- [gptokeyb2](https://github.com/PortsMaster/gptokeyb2)
 - [PortMaster-GUI `control.txt`](https://github.com/PortsMaster/PortMaster-GUI/blob/main/PortMaster/control.txt)
 - [PortMaster-GUI `funcs.txt`](https://github.com/PortsMaster/PortMaster-GUI/blob/main/PortMaster/funcs.txt)
 - [PortMaster-GUI CFW modules](https://github.com/PortsMaster/PortMaster-GUI/tree/main/PortMaster) (`mod_${CFW_NAME}.txt`)
