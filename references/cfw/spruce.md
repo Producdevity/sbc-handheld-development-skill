@@ -27,6 +27,11 @@ persistent `dropbearmulti` keys did not take over port 22. Treat this as a
 versioned observation. Do not hide a changed fingerprint with
 `StrictHostKeyChecking=no` or modify firmware startup without authorization.
 
+These repair steps apply to SpruceOS 4.1-4.3. From v4.4.2, Spruce kills any
+other process on port 22 before starting its own server, and its wrapper runs
+commands with `sh -c`. From v4.7.0, host keys are in
+`/mnt/SDCARD/Saves/ssh/keys`.
+
 When authorized to repair this, check for existing persistent keys before
 generating replacements. A later Flip check found the earlier trusted ED25519
 key intact but both SSH scripts reverted, so replacing the Mac's known-host
