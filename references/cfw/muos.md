@@ -150,11 +150,14 @@ left both keys held, so release them from a new session. `muOS-Input-Source`
 lists handler event1 but has no `/dev/input/event1` node.
 On 2606.0 `BUILD_ID=db2a3bd0` (RG35XX-H, 2026-12-06),
 `/opt/muos/device/config/input/code/` does not exist; the `muOS-Keys` KEY
-bitmap in `/proc/bus/input/devices` lists the codes. `launch.sh` reads the
+bitmap in `/proc/bus/input/devices` lists the key codes the node reports, not
+their roles. Take the roles from the SDL order above. `launch.sh` reads the
 request as name, core, assignment, two unused lines, launcher, root, subdir and
-file, the same order as an installed `<Name>.cfg`. A launch writes a play-time
-record `/mnt/mmc/MUOS/info/track/<hash>.json` keyed `ports/<name>.sh`; delete a
-test's record afterwards.
+file, the same order as an installed `<Name>.cfg`. With the activity setting on
+(`settings/advanced/activity` = 1), `launch.sh` runs `track.sh`, which writes a
+play-time record `/run/muos/storage/info/track/<hash>.json` keyed by the
+content path below `ROMS/`, lowercased (`ports/codboz.sh` for `CODBOZ.sh`);
+delete a test's record afterwards.
 On 2601.0 (RG35XX-SP), `muOS-Keys` was
 event1 and key 312 reached a port as SDL `guide` (the Menu key).
 

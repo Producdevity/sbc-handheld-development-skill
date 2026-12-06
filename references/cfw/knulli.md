@@ -81,8 +81,8 @@ EmulationStation, the PortMaster LÖVE patcher and SDL ports. ES's
 while ES's own `a` was 304. `fbgrab` captured a fullscreen GLES port on that
 build; its loading frames were black. On Scarab 2026-05-11 (SDL 2.32.8), `guide`
 was index 11: key 312 reached a port as SDL `guide`; 316 did not. There
-`sdl2-jstest -e 0` showed SDL index = code − 301: `back` 310 (9), `start` 311
-(10). Holding 310+311 made gptokeyb2 exit the port.
+`sdl2-jstest -e 0` showed SDL index = code − 301 for 304–312: `back` 310 (9),
+`start` 311 (10). Holding 310+311 made gptokeyb2 exit the port.
 
 ## Silence audio
 
