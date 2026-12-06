@@ -79,7 +79,8 @@ EmulationStation, the PortMaster LÖVE patcher and SDL ports. ES's
 `es_input.cfg` pairs each SDL button index (`id`) with its evdev `code`: SDL
 `a` in PortMaster's generated `/tmp/gamecontrollerdb.txt` was index 4, code 305,
 while ES's own `a` was 304. `fbgrab` captured a fullscreen GLES port on that
-build; its loading frames were black.
+build; its loading frames were black. On Scarab 2026-05-11 (SDL 2.32.8), `guide`
+was index 11: key 312 reached a port as SDL `guide`; 316 did not.
 
 ## Silence audio
 
