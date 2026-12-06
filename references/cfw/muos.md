@@ -148,6 +148,14 @@ build), so measure the node by name before injecting. There the system SDL
 exit the port to the frontend; that exit also ended the injecting SSH session and
 left both keys held, so release them from a new session. `muOS-Input-Source`
 lists handler event1 but has no `/dev/input/event1` node.
+On 2606.0 `BUILD_ID=db2a3bd0` (RG35XX-H, 2026-12-06),
+`/opt/muos/device/config/input/code/` does not exist; the `muOS-Keys` KEY
+bitmap in `/proc/bus/input/devices` lists the codes. `launch.sh` reads the
+request as name, core, assignment, two unused lines, launcher, root, subdir and
+file, the same order as an installed `<Name>.cfg`. A launch writes a play-time
+record `/mnt/mmc/MUOS/info/track/<hash>.json` keyed `ports/<name>.sh`; delete a
+test's record afterwards. Running the 314+315 injector under `setsid nohup`
+kept the SSH session alive and released both keys.
 On 2601.0 (RG35XX-SP), `muOS-Keys` was
 event1 and key 312 reached a port as SDL `guide` (the Menu key).
 
@@ -155,7 +163,7 @@ On 2601.0 (RG35XX-SP) `muxfrontend` sometimes ignores USR1 (main thread blocked
 in a futex). With `/tmp/rom_go` and `/tmp/safe_quit` staged, `kill -9` of
 `muxfrontend` lets `frontend.sh` run the loader.
 
-On an RG35XX-SP muOS build, `fbgrab` of an idle frontend can return a uniform white image. On 2601.0 a white `fbgrab` of PortMaster's patcher had alpha 0 everywhere; dropping alpha (`ffmpeg -i in.png -vf format=rgb24 out.png`) showed the screen. `/opt/muos/config/boot/last_play` then still names the last launched content, which the frontend highlights after that content exits; confirm the launched process hash after pressing confirm instead of trusting the highlight.
+On an RG35XX-SP muOS build, `fbgrab` of an idle frontend can return a uniform white image. On 2601.0 a white `fbgrab` of PortMaster's patcher, and on 2606.0 (RG35XX-H) of the idle frontend, had alpha 0 everywhere; dropping alpha (`ffmpeg -i in.png -vf format=rgb24 out.png`) showed the screen. `/opt/muos/config/boot/last_play` then still names the last launched content, which the frontend highlights after that content exits; confirm the launched process hash after pressing confirm instead of trusting the highlight.
 
 After selection:
 
