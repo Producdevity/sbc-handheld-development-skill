@@ -154,8 +154,7 @@ bitmap in `/proc/bus/input/devices` lists the codes. `launch.sh` reads the
 request as name, core, assignment, two unused lines, launcher, root, subdir and
 file, the same order as an installed `<Name>.cfg`. A launch writes a play-time
 record `/mnt/mmc/MUOS/info/track/<hash>.json` keyed `ports/<name>.sh`; delete a
-test's record afterwards. Running the 314+315 injector under `setsid nohup`
-kept the SSH session alive and released both keys.
+test's record afterwards.
 On 2601.0 (RG35XX-SP), `muOS-Keys` was
 event1 and key 312 reached a port as SDL `guide` (the Menu key).
 
