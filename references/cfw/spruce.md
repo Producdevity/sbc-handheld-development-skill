@@ -7,9 +7,9 @@ configuration. Detect the installed firmware and inspect its lifecycle.
 
 ## Target and remote access
 
-Current SpruceOS detects the Flip from the `0xd05` CPU part and selects an
-aarch64, 640x480 RK3566 profile. Its SD-card root is `/mnt/SDCARD`. Verify these
-markers rather than inferring them from a hostname.
+SpruceOS 4.7.0 selects the Flip profile (aarch64, 640x480) for CPU part `0xd05`
+(RK3566) unless `/etc/os-release` names dArkMoss. Its SD-card root is
+`/mnt/SDCARD`. Verify these markers rather than inferring them from a hostname.
 
 Spruce persists network-service settings in
 `/mnt/SDCARD/Saves/spruce/spruce-config.json`. When SSH is enabled,
@@ -163,10 +163,11 @@ mode and the effective SDL database: this Flip's Nintendo mode maps `a:b1`,
 
 Sources:
 
-- [SpruceOS Miyoo Flip platform profile](https://github.com/spruceUI/spruceOS/blob/main/spruce/scripts/platform/Flip.cfg)
-- [SpruceOS frontend and game loop](https://github.com/spruceUI/spruceOS/blob/main/spruce/scripts/principal.sh)
-- [SpruceOS network services](https://github.com/spruceUI/spruceOS/blob/main/spruce/scripts/networkservices.sh)
-- [SpruceOS SSH implementation](https://github.com/spruceUI/spruceOS/blob/main/spruce/scripts/network/sshFunctions.sh)
+- [SpruceOS platform detection](https://github.com/spruceUI/spruceOS/blob/v4.7.0/spruce/scripts/helperFunctions.sh)
+- [SpruceOS Miyoo Flip platform profile](https://github.com/spruceUI/spruceOS/blob/v4.7.0/spruce/scripts/platform/tina-stock/Flip.cfg)
+- [SpruceOS frontend and game loop](https://github.com/spruceUI/spruceOS/blob/v4.7.0/spruce/scripts/principal.sh)
+- [SpruceOS network services](https://github.com/spruceUI/spruceOS/blob/v4.7.0/spruce/scripts/network/networkservices.sh)
+- [SpruceOS SSH implementation](https://github.com/spruceUI/spruceOS/blob/v4.7.0/spruce/scripts/network/sshFunctions.sh)
 - [SpruceOS app documentation](https://github.com/spruceUI/spruceOS/wiki/13.-Using-Apps)
 - [Miyoo Flip RK3566 hardware research](https://github.com/Zetarancio/Miyoo-Flip-Mainline-Linux-Reverse-Engineering)
 - [Surwish Miyoo Flip adaptation](https://github.com/Surwish/Surwish-Miyoo-Flip)
