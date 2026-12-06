@@ -73,7 +73,9 @@ Use application-visible results or SDL event traces. Raw evdev output alone prov
   Allwinner BSP kernels (sunxi disp2), `echo /tmp/f.bmp >
   /sys/class/disp/disp/attr/capture_dump` writes one frame of display-engine output
   (about 1 s each); a split there is a software tear, none means it is after the display
-  engine.
+  engine. It does not replace an existing file: the write reports success, dmesg logs
+  `open <path> err` and the old file stays (RG40XX-H, KNULLI Scarab, kernel 4.9.170). Use a new
+  name for each capture.
 - Distinguish renderer cadence, game update cadence, input polling, and display refresh.
 - Diagnostic captures (readback plus PNG encoding) add to swap and render-thread time;
   take timings from runs without them.
