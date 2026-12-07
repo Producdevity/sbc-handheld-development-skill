@@ -97,6 +97,14 @@ Cortex-A53 stall attribution (implementation events, TRM): `0xE1` issue queue em
 I-cache miss, `0xE2` on an I-uTLB miss, `0xE7` Wr stall on a load miss, `0xE8` on a store,
 `0xE4`-`0xE6` interlocks. A55 numbers differ.
 
+Cortex-A55 on RK3568 (perf 7.3): name events as `armv8_cortex_a55/<event>/`; a bare
+`cycles` also matches the `rockchip_ddr` PMU. `stall_frontend_cache` and
+`stall_backend_ld_cache` split I-cache from data-load stalls per thread. FEX game threads
+there ran at IPC 0.15-0.26 with about a third of cycles in each; an L1I refill cost about
+110 stall cycles (DRAM). FEX's inline indirect-branch lookup (a 16-byte load from a per-thread
+table) took 11-21 % of JIT cycles; a per-site inline cache made Portal 8 % faster in
+alternating A/B runs (DuoDeck, 2026-12-07). Perf maps for JIT blocks need `FEX_BLOCKJITNAMING=1`.
+
 Bifrost libmali: a GPU write (transform feedback, `glCopyBufferSubData`) into a buffer that
 queued draws read made the calling thread wait for them (repro on g2p0; on r20p0 inferred from
 in-game gains when such writes moved to their own buffers). A render pass cost 100-300 us of
