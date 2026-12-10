@@ -188,6 +188,10 @@ unattended job or benchmark then runs at about a third of its speed. Log the
 governor or `scaling_cur_freq` during such a run. Writing the former governor back
 to `policy0/scaling_governor` holds.
 
+The default governor differs too: `ondemand` on the RG35XX-SP's 2601.0, `schedutil` on
+the RG35XX-H's 2606.0. In one 20-minute game run on the SP, `ondemand` averaged 1200 MHz
+and `schedutil` 1508 MHz, without fewer slow frames. Record both before comparing devices.
+
 ## Wi-Fi drops
 
 `/opt/muos/script/web/keepalive.sh` pings the first DNS server and 8.8.8.8 once
