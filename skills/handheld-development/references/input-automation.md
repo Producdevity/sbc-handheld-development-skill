@@ -110,15 +110,16 @@ before creating a device or replaying inputs.
 
 ## CFW-specific input
 
-- [muOS](cfw/muos.md) documents a measured existing-node path for builds whose
+- [muOS](cfw/muos.md#injecting-frontend-input) documents a measured existing-node path for builds whose
   running frontend ignores newly created uinput and evemu devices.
-- [SpruceOS on Miyoo Flip](cfw/spruce.md) documents the measured PyUI event
+- [SpruceOS](cfw/spruce.md#input) documents the measured PyUI event
   path and recovery-only `release-all` helper. Use its verified remote
   handoff or physical controls for frontend navigation.
-- [dArkOS](cfw/darkos.md#programmatic-navigation) distinguishes frontend
+- [dArkOS](cfw/darkos.md#menu-navigation) distinguishes frontend
   navigation, application state readers and isolated diagnostic launches.
-- [AmberELEC](cfw/amberelec.md) documents the measured RK3326 GO-Super profile
-  and its frontend limitations.
+- [RK3326](soc/rk3326.md#go-super-gamepad) documents the measured GO-Super profile;
+  [AmberELEC](cfw/amberelec.md#input) covers its frontend limitations.
+- [ROCKNIX](cfw/rocknix.md#stick-centre) covers InputPlumber and stick centring.
 
 Read a CFW profile only for that installed firmware and measured device. Keep
 the shared input protocol positional; do not copy CFW event codes into a

@@ -69,13 +69,8 @@ Use application-visible results or SDL event traces. Raw evdev output alone prov
 
 - Confirm capture source, timestamp, dimensions, and active display plane.
 - Use a video or repeated captures plus timestamps for animation/frame-pacing claims.
-- Framebuffer and KMS buffer captures read whole buffers and never show tearing. On
-  Allwinner BSP kernels (sunxi disp2), `echo /tmp/f.bmp >
-  /sys/class/disp/disp/attr/capture_dump` writes one frame of display-engine output
-  (about 1 s each); a split there is a software tear, none means it is after the display
-  engine. It does not replace an existing file: the write reports success, dmesg logs
-  `open <path> err` and the old file stays (RG40XX-H, KNULLI Scarab, kernel 4.9.170). Use a new
-  name for each capture.
+- Framebuffer and KMS buffer captures read whole buffers and never show tearing. Allwinner BSP
+  kernels can dump display-engine output: see [H700 tearing](soc/h700.md#tearing).
 - Distinguish renderer cadence, game update cadence, input polling, and display refresh.
 - Diagnostic captures (readback plus PNG encoding) add to swap and render-thread time;
   take timings from runs without them.
@@ -93,22 +88,29 @@ present): swapping already-compressed data (block-compressed textures, compresse
 frees nothing and costs a fault per touch. Keep such data resident (mlock) instead.
 Attribute major faults per thread before blaming one subsystem.
 
-Cortex-A53 stall attribution (implementation events, TRM): `0xE1` issue queue empty on an
-I-cache miss, `0xE2` on an I-uTLB miss, `0xE7` Wr stall on a load miss, `0xE8` on a store,
-`0xE4`-`0xE6` interlocks. A55 numbers differ.
+PMU events and stall attribution per core: [Cortex-A53](soc/h700.md#cpu),
+[Cortex-A55](soc/rk3566.md#cpu).
 
-Cortex-A55 on RK3568 (perf 7.3): name events as `armv8_cortex_a55/<event>/`; a bare
-`cycles` also matches the `rockchip_ddr` PMU. `stall_frontend_cache` and
-`stall_backend_ld_cache` split I-cache from data-load stalls per thread. FEX game threads
-there ran at IPC 0.15-0.26 with about a third of cycles in each; an L1I refill cost about
-110 stall cycles (DRAM). FEX's inline indirect-branch lookup (a 16-byte load from a per-thread
-table) took 11-21 % of JIT cycles; a per-site inline cache made Portal 8 % faster in
-alternating A/B runs (DuoDeck, 2026-12-07). Perf maps for JIT blocks need `FEX_BLOCKJITNAMING=1`.
+## GPU
 
-Bifrost libmali: a GPU write (transform feedback, `glCopyBufferSubData`) into a buffer that
-queued draws read made the calling thread wait for them (repro on g2p0; on r20p0 inferred from
-in-game gains when such writes moved to their own buffers). A render pass cost 100-300 us of
-driver CPU on r20p0 whatever its size.
+### Bifrost libmali
+
+A GPU write (transform feedback, `glCopyBufferSubData`) into a buffer that queued draws read
+makes the calling thread wait for them (reproduced on g2p0; on r20p0 inferred from in-game gains
+when such writes moved to their own buffers). A render pass costs 100-300 us of driver CPU on
+r20p0 whatever its size.
+
+### Panfrost GPU time
+
+Writing 1 to the GPU's `profiling` file (0 after boot) adds `drm-engine-{fragment,vertex-tiler}`
+(ns) and `drm-cycles-*` to `/proc/PID/fdinfo/FD` of each Panfrost client, the compositor included.
+Queued jobs overlap, so the totals can exceed wall time: compare stages as ratios. Write 0
+afterwards.
+
+| SoC | File | Measured on |
+|---|---|---|
+| H700 | `/sys/devices/platform/soc/1800000.gpu/profiling` | ROCKNIX 20261101 (kernel 7.2.0, Mesa 26.2.4) |
+| RK3568 | `/sys/bus/platform/devices/fde60000.gpu/profiling` | DuoDeck (kernel 7.2.11, Mesa 26.3.1) |
 
 ## Clock controls
 

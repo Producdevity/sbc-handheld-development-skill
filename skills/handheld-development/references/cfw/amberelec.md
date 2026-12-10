@@ -1,101 +1,93 @@
-# AmberELEC device operations
+# AmberELEC
 
-Inspect the installed release and device profile before using RG351MP or R36S
-paths. Community R36S images can report different hardware and firmware
-identities at different layers.
+Measured on an [R36S](../device/r36s.md) ([RK3326](../soc/rk3326.md)) with
+prerelease-20250515 (kernel 4.4.189). Check the installed release and device profile
+before using these paths on another device.
 
-## Access and frontend lifecycle
+## Access
 
-Enable SSH under **Main Menu -> Network Settings -> Enable SSH**. Official
-images use `root` with the default password `amberelec`; upgraded 351ELEC
-installations may still use `351elec`. The root filesystem is read-only and
-`/storage` is persistent. Root's home is `/storage`, so authorized keys belong
-under `/storage/.ssh`; apply `0700` to the directory and `0600` to the file,
-then verify batch-mode login.
+Enable SSH under **Main Menu -> Network Settings -> Enable SSH**. Official images use
+`root` with the default password `amberelec`; upgraded 351ELEC installations may still
+use `351elec`.
 
-AmberELEC manages EmulationStation with `emustation.service`, not
-`emulationstation.service`. Normal launches run through EmulationStation and
-`/usr/bin/runemu.py`. For an explicitly authorized isolated test, use the
-installed unit's stop/start lifecycle, then verify the unit, process, and
-framebuffer. Do not launch EmulationStation directly.
+The root filesystem is read-only and `/storage` is persistent. Root's home is
+`/storage`, so authorized keys belong under `/storage/.ssh` (`0700`, file `0600`).
+Verify a batch-mode login.
 
-On a measured R36S prerelease image, the device tree identified R35S/R36S while
-the AmberELEC image profile, hostname, and `/storage/.config/.OS_ARCH`
-identified RG351MP. PortMaster therefore reported `DEVICE_NAME=RG351MP`.
-Record both layers. The installed PortMaster paths were
-`/storage/roms/ports/PortMaster` and its `/roms/ports/PortMaster` alias;
-`fbgrab` captured the stable 640x480 frontend. On the measured 4.4.189
-kernel, capturing during a DRM display transition caused a kernel fault in
-`rockchip_fbdev_mmap`. Avoid `fbgrab` during launch/exit. It also misses SDL
-KMSDRM ports such as Unity (`/dev/fb0` keeps the console): use
-`/sys/kernel/debug/dri/0/clients` (DRM master) and repeated `summary` reads
-(cycling scanout address) as presentation evidence, and application readback
-for content. The measured R36S prerelease-20250515 image enables a 384 MiB
-swapfile; record `/proc/swaps`.
+`/storage/roms` is exFAT, so `rsync -a` fails every `chown` (exit 23) while still
+copying the data. Use `rsync -rlt`.
 
-The normal launch path is `EmulationStation -> runemu.py -> port launcher`.
-Before navigating menus, probe `http://127.0.0.1:1234/caps` over SSH with a
-short timeout. [HTTP-enabled builds](https://github.com/AmberELEC/emulationstation/blob/e3846751ce50fdced1f2bbd7a5bb51f4da2e7007/es-app/src/services/HttpServerThread.cpp#L520)
-provide `GET /reloadgames` and `POST /launch` (absolute ROM path, `text/plain`);
-launch enters the normal frontend path. Verify the installed API first. On
-R36S prerelease-20250515, `GET /reloadgames` then `POST /launch` with
-`/storage/roms/ports/NAME.sh` started a PortMaster port through `runemu.py`;
-after SIGTERM to the port, EmulationStation was DRM master again. Find the port
-binary by `comm` (`ps -eo pid,comm`): `pgrep -f NAME` also matches short-lived
-launcher helpers, and its BusyBox `pgrep -x` missed a 14-character name.
+The image enables a 384 MiB swapfile; record `/proc/swaps`.
 
-`/storage/roms` is exFAT on that image, so `rsync -a` fails every `chown`
-(exit 23) while still copying the data. Use `rsync -rlt`.
+## Launch
 
-On the same image (Mali-G31 `r13p0`, GLES 3.2), `fbgrab` captured running
-fullscreen SDL GLES ports (Pikmin 2, and the Luigi's Mansion and Sunshine recomp
-ports) when taken at least 30 s after launch. PortMaster's patcher waits for A
-twice before patching. Writing one `BTN_EAST` press to `GO-Super Gamepad`
-(`/dev/input/event2`, `a:b1` in PortMaster's mapping) advanced it.
+The normal chain is `EmulationStation -> /usr/bin/runemu.py -> port launcher`.
 
-New ports may need **Start -> Game Settings -> Update Gamelists** before
-appearing in the frontend.
+1. Probe `http://127.0.0.1:1234/caps` over SSH with a short timeout.
+   [HTTP-enabled builds](https://github.com/AmberELEC/emulationstation/blob/e3846751ce50fdced1f2bbd7a5bb51f4da2e7007/es-app/src/services/HttpServerThread.cpp#L520)
+   provide the calls below; verify them on other releases.
+2. `GET /reloadgames`.
+3. `POST /launch` with the absolute path `/storage/roms/ports/NAME.sh` as
+   `text/plain`. The port starts through `runemu.py`.
+4. After SIGTERM to the port, EmulationStation is DRM master again.
 
-The installed `screensaver.sh` watches the physical controller node. Its idle
-timeout can offline CPU cores even while a patcher is busy; virtual-pad input
-does not reset it. Use measured physical-node activity for long tests and check
-the online CPU mask. On the measured build, wake restored cores 2/3 but left
-core 1 offline.
+Find the port binary by `comm` (`ps -eo pid,comm`). `pgrep -f NAME` also matches
+short-lived launcher helpers, and BusyBox `pgrep -x` misses a 14-character name.
 
-High-rate physical-node replay can dominate benchmarks: this build forks
-`date` for every event. Measure watcher CPU and actual camera motion; neither
-replay rate nor one injected axis event proves a held stick.
+New ports may need **Start -> Game Settings -> Update Gamelists** before they appear.
 
-PortMaster returned to the Ports list. Its launcher logged a failed attempt to
-restart the absent `oga_events.service`, but EmulationStation remained active.
-Treat that warning as installed PortMaster behavior, not proof of failed
+The frontend service is `emustation.service`, not `emulationstation.service`. For an
+explicitly authorized isolated test, use that unit's stop/start lifecycle, then verify
+the unit, process and framebuffer. Do not launch EmulationStation directly.
+
+## Capture
+
+| Target | Method |
+|---|---|
+| Frontend | `fbgrab` |
+| Fullscreen SDL GLES ports | `fbgrab`, at least 30 s after launch |
+| SDL KMSDRM ports such as Unity | application readback; `/dev/fb0` keeps the console |
+
+- Never run `fbgrab` during launch or exit: capturing during a DRM display transition
+  causes a kernel fault in `rockchip_fbdev_mmap`.
+- Presentation evidence for KMSDRM ports: `/sys/kernel/debug/dri/0/clients` (DRM
+  master) and repeated `summary` reads (cycling scanout address).
+
+## PortMaster
+
+PortMaster is at `/storage/roms/ports/PortMaster`, with `/roms/ports/PortMaster` as an
+alias. It reports `DEVICE_NAME=RG351MP` on an R36S.
+
+One `BTN_EAST` press written to `GO-Super Gamepad` (`/dev/input/event2`, `a:b1` in
+PortMaster's mapping) advances the patcher, which waits for A twice before patching.
+
+PortMaster's launcher logs a failed attempt to restart the absent
+`oga_events.service` on exit. EmulationStation stays active, so this is not a failed
 restoration.
 
-Legacy R36S DTBs can expose `odroidgo3-keys` where `volume_sense.sh` expects
-`rg351-keys`. Their model name can also skip the image's RG351MP boot audio
-initialization.
+## Input
 
-## RK3326 input profile
+A generic keyboard arrow opens EmulationStation's input configuration instead of
+navigating. The frontend accepts the
+[`rk3326-go-super` profile](../soc/rk3326.md#go-super-gamepad), because it matches the
+installed controller.
 
-On that R36S build, a generic keyboard arrow opened EmulationStation's input
-configuration instead of navigating. The frontend accepted the
-`rk3326-go-super` profile from
-[`semantic_input.c`](../../scripts/semantic_input.c) because it matched the
-installed controller. Use it only while the physical device reports:
+Compare `/storage/.config/emulationstation/es_input.cfg`, the legacy joystick maps and
+SDL's live mapping. EmulationStation and a PortMaster application can assign different
+actions to the same raw button. Keep each press and release in one bounded remote
+action, and remove the cloned device before reporting success.
 
-```text
-name=GO-Super Gamepad
-bus=0019 vendor=484b product=1100 version=0100
-axes=ABS_X,ABS_Y,ABS_RX,ABS_RY range=-1800..1800 fuzz=32 flat=32
-```
+## Long tests
 
-Also compare `/storage/.config/emulationstation/es_input.cfg`, the legacy
-joystick maps, and SDL's live mapping. EmulationStation and a PortMaster
-application can assign different actions to the same raw button. Keep each
-press and release in one bounded remote action and remove the cloned device
-before reporting success.
+- `screensaver.sh` watches the physical controller node. Its idle timeout can take CPU
+  cores offline even while a patcher is busy, and virtual-pad input does not reset it.
+  Waking restores cores 2 and 3 but leaves core 1 offline. Use physical-node activity
+  for long tests and check the online CPU mask.
+- High-rate physical-node replay can dominate a benchmark, because the watcher forks
+  `date` for every event. Measure the watcher's CPU and the actual camera motion;
+  neither the replay rate nor one injected axis event proves a held stick.
 
-Official references:
+## Sources
 
 - [AmberELEC network access and credentials](https://amberelec.org/guides/getting-to-know-amberelec.html#accessing-the-handheld-over-a-network)
 - [AmberELEC menu reference](https://amberelec.org/guides/menus)
