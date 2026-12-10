@@ -62,7 +62,7 @@ Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files
 - Record provenance and license terms for patches, runtimes, libraries, and assets.
 - Keep 32-bit and 64-bit dependencies separate and verify the interpreter and symbol-version requirements.
 - PortMaster's Mono runtime (`mono-sgen`) exports about 15,000 LLVM symbols. A Mesa that loads `libLLVM` binds to them and Mono ports crash with SIGSEGV in `SDL_CreateWindow` (DuoDeck, Arch Mesa 26.3.1, PortMaster 2026.11.17). A Mesa built with `-Dllvm=disabled` runs them.
-- For an in-game settings menu or a performance overlay (fps, frame time, CPU/GPU load, temperatures), use [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay). It is a static C library with a C ABI: the port passes SDL events to it and calls it right before each buffer swap. Integration: [docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md). Add it only when the user asks for one.
+- For an in-game settings menu or a performance overlay (fps, frame time, CPU/GPU load, temperatures), use [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay). It is a static C library with a C ABI: the port passes SDL events to it and calls it right before each buffer swap. Integration: [docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md). An engine the port does not build but that loads the system SDL2, such as PortMaster's `renpy_8.1.3`, gets it from the preload shim ([docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md#preload-shim)). Producdevity's ports include the overlay by default; in other projects add it only when the user asks.
 
 ## Controls
 
