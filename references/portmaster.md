@@ -50,6 +50,10 @@ Use the established control-folder discovery. Then:
 9. call `pm_platform_helper` immediately before launching the executable;
 10. wait for the application and end through `pm_finish`.
 
+`control.txt` derives `$directory` from the launcher's own path (PortMaster 2026.06.23), so a test launcher has to be on the SD card; from `/tmp` the paths are wrong.
+
+PortMaster's patcher (`PATCHER_FILE`) shows a dialogue and starts the script after A is pressed twice, and waits for A at the end. The script runs with all signals blocked: closing the patcher only shows as a failing write to stdout.
+
 Do not add a competing trap or broad `pkill` cleanup. PortMaster owns gptokeyb cleanup and CFW-specific finalization.
 
 Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files` when PortMaster supplies them; symlinks are not reliable on every exFAT-backed home or ROM volume.
@@ -62,6 +66,8 @@ Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files
 - Record provenance and license terms for patches, runtimes, libraries, and assets.
 - Keep 32-bit and 64-bit dependencies separate and verify the interpreter and symbol-version requirements.
 - PortMaster's Mono runtime (`mono-sgen`) exports about 15,000 LLVM symbols. A Mesa that loads `libLLVM` binds to them and Mono ports crash with SIGSEGV in `SDL_CreateWindow` (DuoDeck, Arch Mesa 26.3.1, PortMaster 2026.11.17). A Mesa built with `-Dllvm=disabled` runs them.
+- PortMaster's `renpy_8.3.4` runtime is not the official build: Python 3.12.8, Cython 3.0.11, `config.gl_enable = False`, so games draw in software (110 to 150 ms per frame on an H700). Its compiled part is from a Ren'Py commit of February or March 2025 and reads `config.mipmap`, which its 8.3.4 Python files lack; the GL renderer works once that is set (`renpy.config.mipmap = True`) together with `gl_enable`. `renpy_8.1.3` has the official 8.1.3 Python files with a separately built `librenpython.so`, and uses the GPU.
+- Ren'Py's `librenpython.so` is linked to `libGL.so.1` but takes no symbols from it. SpruceOS 4.7.0 on the Miyoo Flip has no 64-bit one, so Ren'Py ports do not start there; an empty library with that soname, last in `LD_LIBRARY_PATH`, is enough.
 - For an in-game settings menu or a performance overlay (fps, frame time, CPU/GPU load, temperatures), use [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay). It is a static C library with a C ABI: the port passes SDL events to it and calls it right before each buffer swap. Integration: [docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md). An engine the port does not build but that loads the system SDL2, such as PortMaster's `renpy_8.1.3`, gets it from the preload shim ([docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md#preload-shim)). Producdevity's ports include the overlay by default; in other projects add it only when the user asks.
 
 ## Controls
