@@ -187,6 +187,8 @@ the script before its reconnect step. A short internet outage therefore takes th
 device offline until someone reconnects it, although the game keeps running
 (2606.0 RG35XX-H and 2601.0 RG35XX-SP, 2026-12-10). Check that before reading a
 lost SSH connection as a crash, and run whatever stops a long test on the device.
+Builds after 2606.0 check the Wi-Fi link instead of the internet
+([0fd65db](https://github.com/MustardOS/internal/commit/0fd65dbe04), 2026-12-05).
 
 ## Silence audio
 
