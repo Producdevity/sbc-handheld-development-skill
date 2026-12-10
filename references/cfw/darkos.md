@@ -79,11 +79,16 @@ be a bind mount from the same partition as `/roms`, not extra storage.
 Do not use `fbgrab` or `ffmpeg -f fbdev` on the RK3326 4.4 kernel. Both map
 `/dev/fb0`, and a capture during a display mode change oopsed in
 `rockchip_fbdev_mmap`. The stuck process then blocked `ps` and `pgrep`, and the
-device did not come back from a reboot over SSH. Read the buffer instead and
-convert it on the host:
+device did not come back from a reboot over SSH. Reading `/dev/fb0` with `dd`
+is safe but returned a black frame while EmulationStation was on screen.
+
+Use [`kms_shot.py`](../../scripts/kms_shot.py), which maps the DRM scan-out
+buffer instead. It captured EmulationStation on a measured R36S; run it as
+root, outside display mode changes:
 
 ```sh
-dd if=/dev/fb0 bs=1228800 count=1 of=/tmp/fb.raw   # 640x480, bgr0
+sudo timeout 10 python3 -I /tmp/kms_shot.py /tmp/frame.raw   # prints width height pitch bpp
+ffmpeg -f rawvideo -pix_fmt bgr0 -s 640x480 -i frame.raw frame.png   # on the host
 ```
 
 ## EGL library selection
