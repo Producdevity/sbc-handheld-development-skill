@@ -179,6 +179,15 @@ After selection:
 
 The mux launch script normally restores runtime state such as the governor, framebuffer mode, rumble, and owned gptokeyb processes. Verify the installed cleanup code and final state instead of assuming that a returned launcher process proves restoration.
 
+## Idle power saving
+
+`muhotkey` sets the CPU governor to `powersave` (480 MHz on H700) after
+`/opt/muos/config/settings/power/idle_display` seconds without input, also while a
+port runs: 120 on the RG35XX-SP's 2601.0, 1800 on the RG35XX-H's 2606.0. A long
+unattended job or benchmark then runs at about a third of its speed. Log the
+governor or `scaling_cur_freq` during such a run. Writing the former governor back
+to `policy0/scaling_governor` holds.
+
 ## Wi-Fi drops
 
 `/opt/muos/script/web/keepalive.sh` pings the first DNS server and 8.8.8.8 once
