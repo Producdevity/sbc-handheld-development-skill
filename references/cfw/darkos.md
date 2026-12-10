@@ -52,6 +52,15 @@ normal frontend behavior. Keep the measured launch recipe and state observers
 in the project's ignored files; return to the normal frontend for integration
 checks.
 
+## Frontend memory
+
+EmulationStation stays resident while a port runs. On an R36S (dArkOS 02012026,
+896 MB, no swap) its RSS was 478 MB after three hours in the menu and 176 MB
+after `systemctl restart emulationstation`. It frees memory at a launch, but
+less each time: 120 MB stayed during the first launch after a restart, 265 MB
+during the second. Record its RSS with memory results and test a repeated
+launch, not only the first.
+
 ## Input, audio and storage
 
 RK3326 images may expose `GO-Super Gamepad`; verify its IDs, axes and the
