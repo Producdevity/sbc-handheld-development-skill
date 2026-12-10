@@ -179,6 +179,15 @@ After selection:
 
 The mux launch script normally restores runtime state such as the governor, framebuffer mode, rumble, and owned gptokeyb processes. Verify the installed cleanup code and final state instead of assuming that a returned launcher process proves restoration.
 
+## Wi-Fi drops
+
+`/opt/muos/script/web/keepalive.sh` pings the first DNS server and 8.8.8.8 once
+a minute, one packet each. When both fail it disconnects Wi-Fi, which also ends
+the script before its reconnect step. A short internet outage therefore takes the
+device offline until someone reconnects it, although the game keeps running
+(2606.0 RG35XX-H and 2601.0 RG35XX-SP, 2026-12-10). Check that before reading a
+lost SSH connection as a crash, and run whatever stops a long test on the device.
+
 ## Silence audio
 
 The volume buttons run `/opt/muos/script/device/audio.sh U` and `D`. The script
