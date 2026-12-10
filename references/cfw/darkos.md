@@ -74,6 +74,18 @@ changes can reset volume, so reapply the saved level when undoing a routing mute
 Use `findmnt` or `lsblk` when calculating setup space. `/opt/system/Tools` may
 be a bind mount from the same partition as `/roms`, not extra storage.
 
+## Capture
+
+Do not use `fbgrab` or `ffmpeg -f fbdev` on the RK3326 4.4 kernel. Both map
+`/dev/fb0`, and a capture during a display mode change oopsed in
+`rockchip_fbdev_mmap`. The stuck process then blocked `ps` and `pgrep`, and the
+device did not come back from a reboot over SSH. Read the buffer instead and
+convert it on the host:
+
+```sh
+dd if=/dev/fb0 bs=1228800 count=1 of=/tmp/fb.raw   # 640x480, bgr0
+```
+
 ## EGL library selection
 
 The frontend can select Mali directly with
