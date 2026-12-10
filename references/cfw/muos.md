@@ -217,6 +217,10 @@ RG35XX-SP `Headphone detection` (gpio-259) goes from `lo` to `hi` and the
 speaker amplifier (gpio-261) from `hi` to `lo`, while the `SPK` switch is left
 alone. If gpio-259 stays `lo` with a plug in, the speaker keeps playing.
 
+On 2606.0 `script/device/headphone.sh` polls that line and keeps a separate volume
+for headphones: `/run/muos/headphones` marks them as active, and the levels are in
+`/opt/muos/share/volume`, named by `fnv1a` of the output's name (with ` (Headphones)`).
+
 1. Source `/opt/muos/script/var/func.sh` (it also sets `XDG_RUNTIME_DIR` for
    `wpctl`) and record `GET_VAR config settings/general/volume`.
 2. Silence with `/opt/muos/script/device/audio.sh 0`.
