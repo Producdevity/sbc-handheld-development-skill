@@ -171,6 +171,18 @@ level as `settings/general/volume`.
 The RG35XX-H codec also exposes an `SPK` switch, the speaker amplifier. The buttons never
 touch it, so switching it off leaves the speaker silent at every volume. Do not change it.
 
+## Wi-Fi drops
+
+On 2606.0 and 2601.0, `/opt/muos/script/web/keepalive.sh` pings the first DNS server and
+8.8.8.8 once a minute, one packet each. When both fail it disconnects Wi-Fi, and that step
+kills the script before it reconnects. A short internet outage takes the device offline
+until someone reconnects it, while the game keeps running.
+
+- Check this before reading a lost SSH connection as a crash.
+- Run whatever stops a long test on the device.
+- Builds after 2606.0 check the Wi-Fi link instead of the internet
+  ([0fd65db](https://github.com/MustardOS/internal/commit/0fd65dbe04), 2026-12-05).
+
 ## Two cards
 
 With a second card mounted, PortMaster installs to `/mnt/sdcard/ports` and
