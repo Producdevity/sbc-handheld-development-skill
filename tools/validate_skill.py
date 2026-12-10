@@ -9,7 +9,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT
+SKILL = ROOT / "skills/handheld-development"
 
 
 def validate():
@@ -34,7 +34,7 @@ def validate():
     if "$" + name not in interface["default_prompt"]:
         raise ValueError("Default prompt must reference the skill")
     links = 0
-    for path in [SKILL / "README.md", SKILL / "SKILL.md", *(SKILL / "references").rglob("*.md")]:
+    for path in [ROOT / "README.md", ROOT / "CONTRIBUTING.md", SKILL / "SKILL.md", *(SKILL / "references").rglob("*.md")]:
         text = path.read_text(encoding="utf-8")
         for destination in re.findall(r"\[[^]\n]*\]\(([^)\s]+)\)", text):
             url = urlsplit(destination.strip("<>"))

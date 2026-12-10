@@ -117,5 +117,5 @@ or a performance improvement.
 
 When work verifies a device, CFW or PortMaster fact this skill lacks or states
 wrongly, fix the most specific reference and commit it in this repository.
-Follow [CONTRIBUTING.md](CONTRIBUTING.md): only reproduced facts, scoped to the
+Follow [CONTRIBUTING.md](https://github.com/Producdevity/sbc-handheld-development-skill/blob/master/CONTRIBUTING.md): only reproduced facts, scoped to the
 device and firmware build, written as briefly as the existing text.

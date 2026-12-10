@@ -8,7 +8,7 @@ import unittest
 import zlib
 
 
-SKILL_ROOT = Path(__file__).resolve().parents[1]
+SKILL_ROOT = Path(__file__).resolve().parents[1] / "skills/handheld-development"
 CAPTURE_SCREEN = SKILL_ROOT / "scripts" / "capture_screen.sh"
 sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 import normalize_png  # noqa: E402

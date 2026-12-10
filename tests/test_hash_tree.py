@@ -6,7 +6,7 @@ import unittest
 
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/handheld-development/scripts"))
 
 import hash_tree
 

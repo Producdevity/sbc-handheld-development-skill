@@ -7,6 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
+SKILL_ROOT = ROOT / "skills/handheld-development"
 
 
 class RunInputSequenceTest(unittest.TestCase):
@@ -29,7 +30,7 @@ class RunInputSequenceTest(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(ROOT / "scripts" / "run_input_sequence.py"),
+                    str(SKILL_ROOT / "scripts" / "run_input_sequence.py"),
                     str(plan_path),
                     "--log",
                     str(log_path),
@@ -73,7 +74,7 @@ class RunInputSequenceTest(unittest.TestCase):
             result = subprocess.run(
                 [
                     sys.executable,
-                    str(ROOT / "scripts" / "run_input_sequence.py"),
+                    str(SKILL_ROOT / "scripts" / "run_input_sequence.py"),
                     str(plan_path),
                     "--",
                     sys.executable,

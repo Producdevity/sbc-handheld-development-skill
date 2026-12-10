@@ -21,25 +21,23 @@ Invoke it with `$handheld-development` or ask for Linux handheld port work.
 
 The command follows the [official installation reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add).
 
-The repository root is the skill directory: `SKILL.md`, references, helpers,
-tests, examples, schemas and Codex UI metadata live alongside this README.
+Only [`skills/handheld-development`](skills/handheld-development) is installed:
+`SKILL.md`, references, helper scripts, examples and schemas. This README, the
+contribution guide, tests and CI stay in the repository.
 
 ## Develop from a checkout
 
-Keep one checkout in your agent's skills directory. Point optional workspace
-shortcuts at that checkout so manual and agent edits change the same files.
-
-If the skills directory belongs to a dotfiles repository, use a submodule from
-that repository's root:
+Clone the repository anywhere and link the skill folder into your agent's skills
+directory, so agent and manual edits change the same files:
 
 ```sh
-git submodule add -b master git@github.com:Producdevity/sbc-handheld-development-skill.git .agents/skills/handheld-development
+git clone https://github.com/Producdevity/sbc-handheld-development-skill.git
+ln -s "$PWD/sbc-handheld-development-skill/skills/handheld-development" ~/.claude/skills/handheld-development
 ```
 
-Preserve an existing installation before converting it. Edit and commit skill
-files inside the submodule; dotfiles tracks `.gitmodules` and the skill's commit
-reference. Keep the installed directory real and `SKILL.md` a regular file
-when required by the agent's sandbox.
+Move an existing `handheld-development` folder out of the skills directory
+first. A dotfiles repository can hold the checkout as a submodule and track the
+link.
 
 ## Requirements
 

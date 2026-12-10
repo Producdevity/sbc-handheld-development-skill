@@ -24,7 +24,7 @@ its linked upstream documents already say.
 
 ## Where
 
-Use the most specific existing file:
+Use the most specific existing file under `skills/handheld-development/`:
 
 - one CFW: `references/cfw/<cfw>.md` (create one for a new CFW);
 - deployment, launch, capture and logs: `references/device-operations.md`;

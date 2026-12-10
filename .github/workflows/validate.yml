@@ -27,12 +27,12 @@ jobs:
         run: |
           while IFS= read -r -d '' script; do
             bash -n "$script"
-          done < <(find scripts -type f -name '*.sh' -print0)
+          done < <(find skills/handheld-development/scripts -type f -name '*.sh' -print0)
       - name: Check Linux controller helpers
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libsdl2-dev
-          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only scripts/joystick_map_probe.c
-          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only scripts/semantic_input.c
-          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only $(pkg-config --cflags sdl2) scripts/sdl_controller_probe.c
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only skills/handheld-development/scripts/joystick_map_probe.c
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only skills/handheld-development/scripts/semantic_input.c
+          gcc -std=c11 -Wall -Wextra -Werror -fsyntax-only $(pkg-config --cflags sdl2) skills/handheld-development/scripts/sdl_controller_probe.c
