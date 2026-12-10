@@ -212,6 +212,11 @@ measured RG35XX-H build the codec also exposes an `SPK` switch (the speaker
 amplifier). The buttons never touch it, so switching it off leaves the speaker
 silent at every volume. Do not change it.
 
+A plug in the 3.5 mm jack is visible in `/sys/kernel/debug/gpio`: on a 2601.0
+RG35XX-SP `Headphone detection` (gpio-259) goes from `lo` to `hi` and the
+speaker amplifier (gpio-261) from `hi` to `lo`, while the `SPK` switch is left
+alone. If gpio-259 stays `lo` with a plug in, the speaker keeps playing.
+
 1. Source `/opt/muos/script/var/func.sh` (it also sets `XDG_RUNTIME_DIR` for
    `wpctl`) and record `GET_VAR config settings/general/volume`.
 2. Silence with `/opt/muos/script/device/audio.sh 0`.
