@@ -39,6 +39,12 @@ Move an existing `handheld-development` folder out of the skills directory
 first. A dotfiles repository can hold the checkout as a submodule and track the
 link.
 
+## Report a device
+
+[devices.md](skills/handheld-development/references/devices.md) lists the known handhelds. If
+yours is missing, ask your agent to draft an entry, or follow
+[Report a device](CONTRIBUTING.md#report-a-device).
+
 ## Requirements
 
 Host helpers use Python 3.10+ (standard library only), POSIX shell and OpenSSH.

@@ -6,6 +6,7 @@ Find the device, then read its SoC page, its CFW page and its device page if it 
 |---|---|
 | verified | measured on the hardware with the listed builds |
 | source | chip read from a device tree; nothing measured |
+| reported | submitted by a user, not yet verified |
 
 A status covers the listed builds only. Confirm the chip on the device with
 `tr '\0' '\n' </proc/device-tree/compatible`.
@@ -33,6 +34,11 @@ A status covers the listed builds only. Confirm the chip on the device with
 Device trees: [ROCKNIX](https://github.com/ROCKNIX/distribution/tree/0f1d94dfd7b871a1ba0ca9f3fe3f90e952739558/projects/ROCKNIX/devices),
 [Linux 7.2 Rockchip](https://github.com/torvalds/linux/tree/v7.2/arch/arm64/boot/dts/rockchip).
 
+## Reported
+
+| Device | SoC | Firmware and build | What was run |
+|---|---|---|---|
+
 ## Unlisted device or firmware
 
 1. Run [`probe_handheld.sh`](../scripts/probe_handheld.sh) for a read-only baseline.
@@ -41,3 +47,17 @@ Device trees: [ROCKNIX](https://github.com/ROCKNIX/distribution/tree/0f1d94dfd7b
 3. Match the firmware with `/etc/os-release` and PortMaster's `CFW_NAME`. A matching CFW page
    covers the frontend, launch and storage. Recheck input codes and volume paths.
 4. Treat everything else as unknown and measure it.
+5. When the work is done, offer the user a drafted entry: see
+   [Share a device](#share-a-device).
+
+## Share a device
+
+Draft a **reported** entry for the user from the probe output and what the work measured:
+
+- a row under Reported: device, SoC, firmware and build, one line on what was run;
+- a device page only for facts that differ from the SoC and CFW pages;
+- leave out serials, MAC and network addresses, host names, accounts and personal paths.
+
+Show the draft to the user. Open a pull request or issue only when they say so. The format is
+in [CONTRIBUTING.md](https://github.com/Producdevity/sbc-handheld-development-skill/blob/master/CONTRIBUTING.md#report-a-device).
+A maintainer moves an entry to Verified after repeating the measurements.

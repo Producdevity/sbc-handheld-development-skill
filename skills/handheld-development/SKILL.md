@@ -121,6 +121,10 @@ or a performance improvement.
 
 ## Maintaining this skill
 
+Without write access to the skill's repository, offer the user a drafted entry or
+correction as in [share a device](references/devices.md#share-a-device). Never submit it
+unasked.
+
 When maintaining the repository, and work verifies a device, CFW or PortMaster fact the
 skill lacks or states wrongly, fix the most specific reference and commit it there.
 Follow [CONTRIBUTING.md](https://github.com/Producdevity/sbc-handheld-development-skill/blob/master/CONTRIBUTING.md): only reproduced facts, scoped to the

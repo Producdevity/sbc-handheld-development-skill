@@ -26,19 +26,47 @@ its linked upstream documents already say.
 
 Use the most specific existing file under `skills/handheld-development/`:
 
-- one CFW: `references/cfw/<cfw>.md` (create one for a new CFW);
+- the device index: `references/devices.md`;
+- one chip (CPU, GPU, drivers, display engine): `references/soc/<soc>.md`;
+- one CFW (paths, frontend, launch, input, audio): `references/cfw/<cfw>.md`;
+- one device, only what its chip and CFW pages do not cover:
+  `references/device/<device>.md`;
 - deployment, launch, capture and logs: `references/device-operations.md`;
 - packaging and launcher rules: `references/portmaster.md`;
 - controllers and injected input: `references/input-automation.md`;
 - crashes and debuggers: `references/debugging.md`;
 - performance and hardware claims: `references/verification.md`.
 
-Put it in the section it belongs to; keep each file's structure.
+Put it in the section it belongs to; keep each file's structure. Link to a fact
+on another page instead of repeating it.
+
+## Report a device
+
+A device or firmware missing from `references/devices.md` can be added without a
+maintainer owning it. An agent may draft the entry; the person who ran the device
+decides whether to submit it.
+
+1. Run `scripts/probe_handheld.sh` on the device.
+2. Add a row under **Reported** in `references/devices.md`:
+
+   | Device | SoC | Firmware and build | What was run |
+   |---|---|---|---|
+   | Example X1 | RK3566 | muOS 2606.0 | one port launched from the frontend, sound and controls checked |
+
+3. Add facts that differ from the chip and CFW pages to a device page. Name the build for
+   each fact.
+4. Remove serials, MAC and network addresses, host names, accounts and personal paths.
+5. Open a pull request, or fill in the
+   [device report form](https://github.com/Producdevity/sbc-handheld-development-skill/issues/new?template=device-report.yml).
+
+Entries stay **reported** until a maintainer repeats the measurements, then move to
+**Verified**.
 
 ## Writing
 
-Short declarative sentences: what to do, and what was measured where. No
-filler, hedging or narrative.
+Short declarative sentences in the present tense: "key 312 is `guide`", not "key 312
+was observed". Use a table for values that differ by build or device. Name the build next
+to the fact or in the page's "Measured on" table. No filler, hedging or narrative.
 
 ## Check and commit
 

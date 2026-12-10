@@ -1,0 +1,50 @@
+name: Device report
+description: Add a handheld or firmware that devices.md does not list
+title: "device: "
+body:
+  - type: input
+    id: device
+    attributes:
+      label: Device
+      placeholder: Anbernic RG353V
+    validations:
+      required: true
+  - type: input
+    id: soc
+    attributes:
+      label: SoC
+      description: "From `tr '\\0' '\\n' </proc/device-tree/compatible`"
+      placeholder: rockchip,rk3566
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware and build
+      placeholder: ROCKNIX 20261101
+    validations:
+      required: true
+  - type: textarea
+    id: run
+    attributes:
+      label: What was run
+      description: What launched, and whether controls, sound and exit worked
+    validations:
+      required: true
+  - type: textarea
+    id: facts
+    attributes:
+      label: Facts that differ from the chip and firmware pages
+      description: Paths, key codes, drivers or limits, each with how it was measured
+  - type: textarea
+    id: probe
+    attributes:
+      label: Output of probe_handheld.sh
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: Serials, MAC and network addresses, host names, accounts and personal paths are removed
+          required: true
