@@ -127,6 +127,8 @@ Verify attained clocks and distinguish controlled-clock results from stock behav
 - Confirm device/server selection and sample format.
 - Test distinct effects, overlapping effects, music, pause/resume, device loss, and repeated sessions.
 - A process writing to ALSA/PipeWire does not prove audible, non-repeating output.
+- With PipeWire, check that the stream is linked and its sink is `RUNNING`: an uncorked stream can have no sink. WirePlumber 0.5.19 fails to link some streams it moves to a sink with another channel layout (`links failed to activate` in its log), which hit 3 to 4 of 10 game launches through Steam's `pw-audio-namespace`. It is a race, so test ten or more launches.
+- A silent launch can be several fps faster because the game stops mixing. Compare frame rates only between launches with the same audio state.
 - Respect the user's physical volume and environment; never force output volume.
 
 ## Networking and multiplayer gates
