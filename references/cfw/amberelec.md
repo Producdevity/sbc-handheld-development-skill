@@ -60,7 +60,12 @@ The installed `screensaver.sh` watches the physical controller node. Its idle
 timeout can offline CPU cores even while a patcher is busy; virtual-pad input
 does not reset it. Use measured physical-node activity for long tests and check
 the online CPU mask. On the measured build, wake restored cores 2/3 but left
-core 1 offline.
+core 1 offline. After `global.screensavertime` (default 15 minutes) it sets
+`bl_power` to 1 and runs `powersave`, which took cores 1-3 offline and slowed a
+patcher setup about fivefold. It compares against the time in `/tmp/ssDate`:
+writing `date +%s` there every few seconds kept the screen and all cores on for
+30 minutes without input. The power key suspends (`HandlePowerKey=suspend`).
+There is no `setsid`; detach long device jobs with `systemd-run`.
 
 High-rate physical-node replay can dominate benchmarks: this build forks
 `date` for every event. Measure watcher CPU and actual camera motion; neither
