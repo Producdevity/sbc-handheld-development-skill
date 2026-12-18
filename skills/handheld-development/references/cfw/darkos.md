@@ -45,6 +45,14 @@ The system carousel follows the theme: vertical carousels use Up/Down, horizonta
 Left/Right. The Epic Noir theme is vertical on the R36S, so ignored Left/Right there is
 not an input failure.
 
+## Frontend memory
+
+EmulationStation stays resident while a port runs. On an R36S (dArkOS 02012026,
+896 MB, no swap) its RSS was 478 MB after three hours in the menu and 176 MB after
+`systemctl restart emulationstation`. It frees memory at a launch, but less each time:
+120 MB stayed during the first launch after a restart, 265 MB during the second.
+Record its RSS with memory results and test a repeated launch, not only the first.
+
 ## PortMaster and storage
 
 Check both `/opt/system/Tools/PortMaster` and the ROM-volume installation. Follow the
@@ -63,6 +71,23 @@ See the RK3326 page for the
 [RK817 audio controls](../soc/rk3326.md#audio). Verify the IDs, axes and the frontend's
 input configuration before using the profile, and inspect the ALSA controls before
 muting.
+
+## Capture
+
+Do not use `fbgrab` or `ffmpeg -f fbdev` on the RK3326 4.4 kernel. Both map `/dev/fb0`,
+and a capture during a display mode change oopsed in `rockchip_fbdev_mmap`. The stuck
+process then blocked `ps` and `pgrep`, and the device did not come back from a reboot
+over SSH. Reading `/dev/fb0` with `dd` is safe but returned a black frame while
+EmulationStation was on screen.
+
+Use [`kms_shot.py`](../../scripts/kms_shot.py), which maps the DRM scan-out buffer
+instead. It captured EmulationStation on a measured R36S; run it as root, outside
+display mode changes:
+
+```sh
+sudo timeout 10 python3 -I /tmp/kms_shot.py /tmp/frame.raw   # prints width height pitch bpp
+ffmpeg -f rawvideo -pix_fmt bgr0 -s 640x480 -i frame.raw frame.png   # on the host
+```
 
 ## EGL library selection
 

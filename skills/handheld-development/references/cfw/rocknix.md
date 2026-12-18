@@ -3,14 +3,16 @@
 | Measured on | Build |
 |---|---|
 | RG40XX-H ([H700](../soc/h700.md)) | 20260801 (kernel 7.0.11, Mesa 26.1.2), 20261101 (kernel 7.2.0, Mesa 26.2.4) |
-| [RG DS](../device/rg-ds.md) ([RK3568](../soc/rk3566.md)) | 20261101 (`cefc1433`, kernel 7.2.11) |
+| [RG DS](../device/rg-ds.md) ([RK3568](../soc/rk3566.md)) | 20261101 (`cefc1433`, kernel 7.2.11), 20261214 (`next` nightly, `19769260`) |
 
 `/storage` is persistent and the root image is read-only. ROMs are commonly under
 `/storage/roms`.
 
 EmulationStation runs under Sway in releases up to 20261202. `next` replaced Sway
 with KWin on 2026-12-05 ([#3682](https://github.com/ROCKNIX/distribution/pull/3682)),
-so recheck every Sway, `grim` and socket detail below on later builds.
+so recheck every Sway, `grim` and socket detail below on later builds. 20261214 on the
+RG DS runs KWin with no `sway`, `swaymsg` or `grim`; capture it with
+[`kwin-screenshot`](../device/rg-ds.md#second-screen-on-rocknix-kwin-20261214).
 
 ## Launch and capture
 
@@ -88,6 +90,14 @@ swapping kernel modules and bind-mounting libraries, so a change needs a reboot.
 bind-mounts `/dev/null` over the Vulkan ICD JSON of the driver that is not selected;
 the image also ships Mesa's PanVK ICD. Ports read `/usr/bin/gpudriver` and name the
 driver they need in the README or a `pm_message`.
+
+- `gpudriver panfrost` or `gpudriver libmali` only stores `gpu.driver`;
+  `/usr/lib/autostart/common/003-gpudriver` loads it at the next boot.
+- `gpudriver` with no argument prints the stored driver, and stores `libmali` when none
+  is set.
+- `lsmod` shows the loaded driver: `panfrost` or `mali_kbase`.
+
+Measured on the RG DS, 20261214 (2026-12-18).
 
 ## Kernel
 

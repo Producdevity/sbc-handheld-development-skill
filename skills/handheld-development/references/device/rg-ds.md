@@ -29,6 +29,21 @@ On the Arch Linux ARM rootfs, `rockchip-drm` is `card0` with `DSI-1` and `DSI-2`
 - A second window on its own GL context with swap interval 0 leaves the main
   screen's frame rate unchanged.
 
+## Second screen on ROCKNIX (KWin, 20261214)
+
+- The compositor is KWin (`kwin_wayland`); `sway`, `swaymsg` and `grim` are not
+  installed.
+- `kwin-screenshot --screen DSI-1 FILE` (or `DSI-2`) saves one screen as a 640x480 PNG
+  through KWin's D-Bus screenshot API and works from a plain SSH shell. Without
+  `--screen` it saves only the active window.
+
+## Sleep
+
+ROCKNIX's device tree with kernel 7.2.11 sleeps in `s2idle` (2026-12-10). Only the PMIC
+and lid nodes have `wakeup-source`, so gamepad buttons do not wake it; adding the
+property to the `gpio-keys-control` buttons does. The `rk805-pwrkey` wakeup count stays
+0 by design; count presses from `rk805_pwrkey_fall` in `/proc/interrupts`.
+
 ## Controls
 
 ROCKNIX passes the built-in controls through InputPlumber's virtual DualSense, and
@@ -54,5 +69,5 @@ the stick centre can be off: see [stick centre](../cfw/rocknix.md#stick-centre).
 
 ## Firmware
 
-- [ROCKNIX](../cfw/rocknix.md), measured on 20261101.
+- [ROCKNIX](../cfw/rocknix.md), measured on 20261101 and 20261214.
 - [DuoDeck](../cfw/duodeck.md), measured 2026-11-26 to 2026-12-07.

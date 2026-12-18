@@ -171,6 +171,28 @@ level as `settings/general/volume`.
 The RG35XX-H codec also exposes an `SPK` switch, the speaker amplifier. The buttons never
 touch it, so switching it off leaves the speaker silent at every volume. Do not change it.
 
+A plug in the 3.5 mm jack is visible in `/sys/kernel/debug/gpio`: on a 2601.0 RG35XX-SP
+`Headphone detection` (gpio-259) goes from `lo` to `hi` and the speaker amplifier
+(gpio-261) from `hi` to `lo`, while the `SPK` switch is left alone. If gpio-259 stays
+`lo` with a plug in, the speaker keeps playing.
+
+On 2606.0 `script/device/headphone.sh` polls that line and keeps a separate volume for
+headphones: `/run/muos/headphones` marks them as active, and the levels are in
+`/opt/muos/share/volume`, named by `fnv1a` of the output's name (with ` (Headphones)`).
+
+## Governor
+
+- `muhotkey` sets the CPU governor to `powersave` (480 MHz on H700) after
+  `/opt/muos/config/settings/power/idle_display` seconds without input, also while a
+  port runs: 120 on the RG35XX-SP's 2601.0, 1800 on the RG35XX-H's 2606.0. A long
+  unattended job or benchmark then runs at about a third of its speed. Log the governor
+  or `scaling_cur_freq` during such a run. Writing the former governor back to
+  `policy0/scaling_governor` holds.
+- The default governor differs too: `ondemand` on the RG35XX-SP's 2601.0, `schedutil`
+  on the RG35XX-H's 2606.0. In one 20-minute game run on the SP, `ondemand` averaged
+  1200 MHz and `schedutil` 1508 MHz, without fewer slow frames. Record both before
+  comparing devices.
+
 ## Wi-Fi drops
 
 On 2606.0 and 2601.0, `/opt/muos/script/web/keepalive.sh` pings the first DNS server and
