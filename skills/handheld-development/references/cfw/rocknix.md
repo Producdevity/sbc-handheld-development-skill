@@ -3,7 +3,7 @@
 | Measured on | Build |
 |---|---|
 | RG40XX-H ([H700](../soc/h700.md)) | 20260801 (kernel 7.0.11, Mesa 26.1.2), 20261101 (kernel 7.2.0, Mesa 26.2.4) |
-| [RG DS](../device/rg-ds.md) ([RK3568](../soc/rk3566.md)) | 20261101 (`cefc1433`, kernel 7.2.11), 20261214 (`next` nightly, `19769260`) |
+| [RG DS](../device/rg-ds.md) ([RK3568](../soc/rk3566.md)) | 20261101 (`cefc1433`, kernel 7.2.11), 20261214 (`next` nightly, `19769260`, kernel 7.3.5) |
 
 `/storage` is persistent and the root image is read-only. ROMs are commonly under
 `/storage/roms`.

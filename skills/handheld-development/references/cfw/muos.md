@@ -198,7 +198,8 @@ headphones: `/run/muos/headphones` marks them as active, and the levels are in
 On 2606.0 and 2601.0, `/opt/muos/script/web/keepalive.sh` pings the first DNS server and
 8.8.8.8 once a minute, one packet each. When both fail it disconnects Wi-Fi, and that step
 kills the script before it reconnects. A short internet outage takes the device offline
-until someone reconnects it, while the game keeps running.
+until someone reconnects it, while the game keeps running (RG35XX-H and RG35XX-SP,
+2026-12-10).
 
 - Check this before reading a lost SSH connection as a crash.
 - Run whatever stops a long test on the device.

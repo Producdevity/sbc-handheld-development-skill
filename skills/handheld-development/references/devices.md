@@ -18,7 +18,7 @@ A status covers the listed builds only. Confirm the chip on the device with
 | Anbernic RG35XX-H | [H700](soc/h700.md) | [muOS](cfw/muos.md) 2508.4, 2606.0 | |
 | Anbernic RG35XX-SP | [H700](soc/h700.md) | [muOS](cfw/muos.md) 2601.0 | |
 | Anbernic RG40XX-H | [H700](soc/h700.md) | [KNULLI](cfw/knulli.md) Scarab 2026-05-11, [Batocera](cfw/knulli.md) 42, [ROCKNIX](cfw/rocknix.md) 20260801 and 20261101 | |
-| Anbernic RG DS | [RK3568](soc/rk3566.md) | [ROCKNIX](cfw/rocknix.md) 20261101, [DuoDeck](cfw/duodeck.md) 2026-11/12 | [rg-ds](device/rg-ds.md) |
+| Anbernic RG DS | [RK3568](soc/rk3566.md) | [ROCKNIX](cfw/rocknix.md) 20261101 and 20261214, [DuoDeck](cfw/duodeck.md) 2026-11/12 | [rg-ds](device/rg-ds.md) |
 | Miyoo Flip | [RK3566](soc/rk3566.md) | [SpruceOS](cfw/spruce.md) 4.1.2 to 4.6.0 | [miyoo-flip](device/miyoo-flip.md) |
 | R36S | [RK3326](soc/rk3326.md) | [AmberELEC](cfw/amberelec.md) prerelease-20250515, [dArkOS](cfw/darkos.md) | [r36s](device/r36s.md) |
 
