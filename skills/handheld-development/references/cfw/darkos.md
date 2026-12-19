@@ -74,20 +74,7 @@ muting.
 
 ## Capture
 
-Do not use `fbgrab` or `ffmpeg -f fbdev` on the RK3326 4.4 kernel. Both map `/dev/fb0`,
-and a capture during a display mode change oopsed in `rockchip_fbdev_mmap`. The stuck
-process then blocked `ps` and `pgrep`, and the device did not come back from a reboot
-over SSH. Reading `/dev/fb0` with `dd` is safe but returned a black frame while
-EmulationStation was on screen.
-
-Use [`kms_shot.py`](../../scripts/kms_shot.py), which maps the DRM scan-out buffer
-instead. It captured EmulationStation on a measured R36S; run it as root, outside
-display mode changes:
-
-```sh
-sudo timeout 10 python3 -I /tmp/kms_shot.py /tmp/frame.raw   # prints width height pitch bpp
-ffmpeg -f rawvideo -pix_fmt bgr0 -s 640x480 -i frame.raw frame.png   # on the host
-```
+Use `kms_shot.py`, not `fbgrab`: see [RK3326 capture](../soc/rk3326.md#capture).
 
 ## EGL library selection
 

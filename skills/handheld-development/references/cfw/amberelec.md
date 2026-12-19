@@ -48,8 +48,8 @@ the unit, process and framebuffer. Do not launch EmulationStation directly.
 | Fullscreen SDL GLES ports | `fbgrab`, at least 30 s after launch |
 | SDL KMSDRM ports such as Unity | application readback; `/dev/fb0` keeps the console |
 
-- Never run `fbgrab` during launch or exit: capturing during a DRM display transition
-  causes a kernel fault in `rockchip_fbdev_mmap`.
+- Never run `fbgrab` during launch or exit: see
+  [RK3326 capture](../soc/rk3326.md#capture).
 - Presentation evidence for KMSDRM ports: `/sys/kernel/debug/dri/0/clients` (DRM
   master) and repeated `summary` reads (cycling scanout address).
 

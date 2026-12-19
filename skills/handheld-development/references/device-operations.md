@@ -60,7 +60,7 @@ Choose the method that captures the application actually being tested:
 2. compositor-native capture, such as `grim` under Sway;
 3. `fbgrab` for a live fbdev target;
 4. `ffmpeg` with its `fbdev` input when the framebuffer is readable (not on
-   [RK3326 4.4 kernels](cfw/darkos.md#capture), where mapping it can crash the kernel);
+   [RK3326 4.4 kernels](soc/rk3326.md#capture), where mapping it can crash the kernel);
 5. a CFW-specific framebuffer helper with its required library environment;
 6. application-owned readback only for renderer diagnostics.
 
