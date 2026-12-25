@@ -53,13 +53,13 @@ the stick centre can be off: see [stick centre](../cfw/rocknix.md#stick-centre).
 
 - ROCKNIX boots from the SD card through `/flash/extlinux/extlinux.conf` (FDT
   `rk3568-anbernic-rg-ds.dtb`, `console=ttyS2,1500000`). The eMMC and the SD card
-  both carry an `RKNS` loader at sector 64. The SD card is `mmcblk1`, the eMMC
-  `mmcblk0`.
+  both carry an `RKNS` loader at sector 64.
 - A non-ROCKNIX rootfs (Arch Linux ARM, 2026-11-26) boots from a GPT card with
   sectors 64-32767 of ROCKNIX's `RK3566 Specific` 20261101 image, an
   `extlinux.conf` naming the device tree, and no initramfs (`root=PARTUUID=...`). Its
   kernel is kernel.org 7.2.11 with that release's RK3566 patches, config, device tree
-  and `panel-generic-dsi`.
+  and `panel-generic-dsi`. There the SD card is `mmcblk1` and the eMMC `mmcblk0`; on any
+  other system check with `lsblk` before writing.
 - systemd-repart (Arch Linux ARM, 2026-11) discards GPT free space when it grows a
   partition (`Successfully discarded gap at beginning of disk`). With `first-lba`
   below 32768 it erases the SD card's loader at sectors 64-32767 to `0xff` on first

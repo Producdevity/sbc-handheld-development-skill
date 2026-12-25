@@ -16,8 +16,9 @@ report `SEGV_ACCERR`. A SIGSEGV handler that pages memory must match the address
 against its own pages instead of trusting `si_code`. Test it with a second thread
 running.
 
-Under memory thrash, SSH connections drop or stall. Wrap remote calls in `timeout`
-and retry, and fetch run output as one archive.
+Under memory thrash, SSH connections drop or stall. Wrap remote calls in `timeout`, retry
+only those that are safe to repeat, and fetch run output as one archive. After a dropped
+launch, install or input call, check the device's state first.
 
 ## Firmware
 

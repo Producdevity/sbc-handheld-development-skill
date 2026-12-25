@@ -17,7 +17,7 @@ A verified fact covers only the builds its firmware page lists. Confirm the chip
 |---|---|---|---|
 | Anbernic RG35XX-H | [H700](soc/h700.md) | [muOS](cfw/muos.md) | |
 | Anbernic RG35XX-SP | [H700](soc/h700.md) | [muOS](cfw/muos.md) | |
-| Anbernic RG40XX-H | [H700](soc/h700.md) | [KNULLI](cfw/knulli.md), [Batocera](cfw/knulli.md), [ROCKNIX](cfw/rocknix.md) | |
+| Anbernic RG40XX-H | [H700](soc/h700.md) | [KNULLI](cfw/knulli.md), [ROCKNIX](cfw/rocknix.md) | |
 | Anbernic RG DS | [RK3568](soc/rk3566.md) | [ROCKNIX](cfw/rocknix.md), [DuoDeck](cfw/duodeck.md) | [rg-ds](device/rg-ds.md) |
 | Miyoo Flip | [RK3566](soc/rk3566.md) | [SpruceOS](cfw/spruce.md) | [miyoo-flip](device/miyoo-flip.md) |
 | R36S | [RK3326](soc/rk3326.md) | [AmberELEC](cfw/amberelec.md), [dArkOS](cfw/darkos.md) | [r36s](device/r36s.md) |
@@ -41,11 +41,15 @@ Device trees: [ROCKNIX](https://github.com/ROCKNIX/distribution/tree/0f1d94dfd7b
 
 ## Unlisted device or firmware
 
-1. Run [`probe_handheld.sh`](../scripts/probe_handheld.sh) for a read-only baseline.
+1. Run [`probe_handheld.sh`](../scripts/probe_handheld.sh) for a read-only baseline:
+   `ssh HOST sh -s < "$SKILL_DIR/scripts/probe_handheld.sh"`.
 2. Match the chip with the `compatible` strings on the SoC pages. A matching SoC page covers
-   the CPU, the GPU and its drivers. It does not cover screens, controls, paths or kernels.
+   the CPU and GPU hardware. The GPU driver depends on the firmware: check which one is
+   loaded. Screens, controls, paths and kernels are not covered.
 3. Match the firmware with `/etc/os-release` and PortMaster's `CFW_NAME`. A matching CFW page
-   covers the frontend, launch and storage. Recheck input codes and volume paths.
+   is a starting point for the frontend, launch and storage. On a build or device it does not
+   list, check each path, service and endpoint before using it. Recheck input codes and volume
+   paths.
 4. Treat everything else as unknown and measure it.
 5. When the work is done, offer the user a drafted entry: see
    [Share a device](#share-a-device).

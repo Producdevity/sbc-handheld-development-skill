@@ -91,13 +91,13 @@ bind-mounts `/dev/null` over the Vulkan ICD JSON of the driver that is not selec
 the image also ships Mesa's PanVK ICD. Ports read `/usr/bin/gpudriver` and name the
 driver they need in the README or a `pm_message`.
 
+On the RG DS, 20261214 (2026-12-18):
+
 - `gpudriver panfrost` or `gpudriver libmali` only stores `gpu.driver`;
   `/usr/lib/autostart/common/003-gpudriver` loads it at the next boot.
 - `gpudriver` with no argument prints the stored driver, and stores `libmali` when none
   is set.
 - `lsmod` shows the loaded driver: `panfrost` or `mali_kbase`.
-
-Measured on the RG DS, 20261214 (2026-12-18).
 
 ## Kernel
 
