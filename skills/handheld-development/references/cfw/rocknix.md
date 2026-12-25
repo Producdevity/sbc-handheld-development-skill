@@ -29,10 +29,13 @@ RG DS runs KWin with no `sway`, `swaymsg` or `grim`; capture it with
   `runemu.sh`. Running that same kill returns to EmulationStation (RG DS,
   20261101).
 - PortMaster's `mod_ROCKNIX.txt` calls `portmaster_sway_fullscreen.sh` when present.
-  Keep `pm_platform_helper` in the launcher; do not reproduce Sway rules.
+  Keep `pm_platform_helper` in the launcher; do not reproduce Sway rules. Under KWin
+  (20261214) the script does nothing.
 - Capture fullscreen GLES games with `grim`, using
   `XDG_RUNTIME_DIR=/var/run/0-runtime-dir WAYLAND_DISPLAY=wayland-1`. Probe for the
   screenshot helper and compositor socket first; a framebuffer tool is not automatically valid for a composited application.
+- `/usr/bin/paste` is not coreutils: it uploads its input to dpaste.com. Never pipe data
+  to it; join lines with `tr` or `awk`.
 - To test another emulator binary through the frontend, `mount --bind` it over the
   stock one (for example `/usr/bin/azahar`) and launch normally. `umount` restores the
   stock binary.
@@ -49,11 +52,15 @@ way.
 
 On the RG DS the built-in controls reach applications only through InputPlumber's
 virtual DualSense (054c:0ce6); the `adc-joystick` source node moves to
-`/dev/inputplumber/sources/`. ROCKNIX has no per-unit stick calibration. The kernel
+`/dev/inputplumber/sources/`. Up to 20261101 ROCKNIX has no per-unit stick calibration: the kernel
 driver reports raw ADC values against the device tree's `abs-range` (15..940 on the
 RG DS), and InputPlumber centres each axis at that range's midpoint, read once when
 it opens the source. A stick resting off that midpoint is slower on one side in every
 application.
+
+From 20261202 InputPlumber's RG DS map sets `auto_center: true`: each axis is centred on
+its value when InputPlumber opens the source, or on the midpoint if that value is more
+than 25 % of half the range away.
 
 `EVIOCSABS` on the source node changes the range; restart InputPlumber afterwards.
 
@@ -82,7 +89,7 @@ mute flag; a system mute also persists across reboots.
 
 | SoC | Drivers in the image |
 |---|---|
-| H700 | Panfrost only |
+| H700 | Panfrost only; `next` images since 2026-12-11 also have libmali |
 | RK3326, RK3566, RK3576, RK3588, S922X | libmali and Panfrost |
 
 Where both ship, `gpudriver --start` applies the `gpu.driver` setting at boot by
@@ -118,7 +125,7 @@ RAM-only. Keep diagnostics in a flushed file under `/storage`.
 
 ## Azahar
 
-Measured on the RG DS with Azahar `219d743`, the version ROCKNIX ships.
+Measured on the RG DS with Azahar `219d743` (20261101); newer images ship 2127.x.
 
 - The status bar shows speed, FPS and frame time only when `fullscreen=false` in
   `/storage/.config/azahar/qt-config.ini`. Read it from a `grim` capture, then restore
@@ -128,7 +135,7 @@ Measured on the RG DS with Azahar `219d743`, the version ROCKNIX ships.
   `/usr/bin/start_azahar.sh` rewrites the keys it manages (including
   `async_shader_compilation`) from the EmulationStation settings on every launch.
 - ROCKNIX and upstream release binaries are stripped. A symbol build of the shipped
-  commit with ROCKNIX's three patches
+  commit with ROCKNIX's patches
   (`projects/ROCKNIX/packages/emulators/standalone/azahar-sa/patches/`), built in a
   `debian:trixie` arm64 container with `-g1`, runs on the device's Qt 6.10 at stock
   speed.

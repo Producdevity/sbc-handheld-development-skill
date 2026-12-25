@@ -1,10 +1,10 @@
 # DuoDeck (Arch Linux ARM and gamescope)
 
-Measured on the [RG DS](../device/rg-ds.md) with Mesa 26.3.1, gamescope 3.17.0 and
-kernel 7.2.11, 2026-11-26. GPU, Vulkan and display-plane behaviour:
-[RK3566 and RK3568](../soc/rk3566.md). The overlay layer, the DSI-1 lease and the Touch
-section were measured on a plain Arch Linux ARM rootfs with these versions; recheck them on a
-DuoDeck image.
+Measured on the [RG DS](../device/rg-ds.md) with Mesa 26.3.1, gamescope 3.17.0 and kernel
+7.2.11, 2026-11-26. GPU, Vulkan and display-plane behaviour:
+[RK3566 and RK3568](../soc/rk3566.md). The overlay layer, the liftoff log, the DSI-1 lease
+and the Touch section were measured on a plain Arch Linux ARM rootfs with these versions;
+recheck them on a DuoDeck image.
 
 ## gamescope
 

@@ -39,10 +39,11 @@ On the Arch Linux ARM rootfs, `rockchip-drm` is `card0` with `DSI-1` and `DSI-2`
 
 ## Sleep
 
-ROCKNIX's device tree with kernel 7.2.11 sleeps in `s2idle` (2026-12-10). Only the PMIC
-and lid nodes have `wakeup-source`, so gamepad buttons do not wake it; adding the
-property to the `gpio-keys-control` buttons does. The `rk805-pwrkey` wakeup count stays
-0 by design; count presses from `rk805_pwrkey_fall` in `/proc/interrupts`.
+ROCKNIX 20261101 (kernel 7.2.11) sleeps in `s2idle`; 20261214 selects `deep`
+(`/sys/power/mem_sleep`). On 20261101 only the PMIC and lid nodes have `wakeup-source`, so
+gamepad buttons do not wake it; adding the property to the `gpio-keys-control` buttons does.
+The `rk805-pwrkey` wakeup count stays 0 by design; count presses from `rk805_pwrkey_fall` in
+`/proc/interrupts`.
 
 ## Controls
 
