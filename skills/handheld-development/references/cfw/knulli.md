@@ -3,9 +3,13 @@
 | Measured on | Build |
 |---|---|
 | RG40XX-H ([H700](../soc/h700.md)) | KNULLI Scarab 2026-05-11 (kernel 4.9.170, SDL 2.32.8) |
-| RG40XX-H | Batocera 42 |
 
-Batocera derivatives share ancestry, not scripts or paths: inspect the installed release.
+`/etc/os-release` calls this build `Batocera.linux 42`, with `OS_NAME="knulli"`.
+`knulli-version` prints the KNULLI build.
+
+Batocera derivatives share ancestry, not scripts or paths, and nothing here was measured on
+Batocera itself. Services, storage filesystems and frontend helpers also vary between KNULLI
+releases: inspect the installed one.
 
 ## Frontend-owned launch
 
@@ -20,6 +24,7 @@ differ between releases, so probe first. Over SSH:
 3. `curl -s -m 5 -d '/userdata/roms/ports/<Name>.sh' http://127.0.0.1:1234/launch`.
    The body must equal a loaded gamelist entry's full or relative path. A match launches
    through the normal launcher. An unknown path gets an empty reply and launches nothing.
+   For a name with an apostrophe, send the path on stdin with `-d @-`.
 4. Confirm with `GET /runningGame` and the process tree. Exit through the application;
    `GET /emukill` is the fallback.
 
@@ -69,19 +74,22 @@ an I/O error on one file and succeed on retry: check what remains.
 
 ## Controls
 
-Codes of the built-in controller (`event1`, RG40XX-H):
+Codes of the built-in controller (`Anbernic RG40XX-H Controller`, `event1`):
 
-| SDL name | Scarab 2026-05-11 | Batocera 42 |
+| SDL name in a port | Code | SDL index |
 |---|---|---|
-| index rule | code − 301 for 304-312 (`sdl2-jstest -e 0`) | `es_input.cfg` pairs `id` (index) with `code` |
-| `a` | | 305, index 4, in PortMaster's `/tmp/gamecontrollerdb.txt`; 304 in EmulationStation |
-| `back` | 310, index 9 | |
-| `start` | 311, index 10 | |
-| `guide` | 312, index 11; 316 does not reach a port | |
+| `a` | 305 | 4 |
+| `back` | 310 | 9 |
+| `start` | 311 | 10 |
+| `guide` | 312 | 11 |
 
-- Holding 310+311 makes gptokeyb2 exit the port (Scarab).
-- evemu is absent on Batocera 42. `input_event` records written to `event1` reach
-  EmulationStation, the PortMaster LÖVE patcher and SDL ports.
+- SDL index = code − 301 for 304-316. EmulationStation's `es_input.cfg` pairs each `id`
+  (index) with its `code`.
+- EmulationStation's own `a` is 304, not 305.
+- 316 is the right stick click, not `guide`.
+- Holding 310+311 makes gptokeyb2 exit the port.
+- evemu is absent. `input_event` records written to `event1` reach EmulationStation, the
+  PortMaster LÖVE patcher and SDL ports.
 
 KNULLI's launcher can generate `SDL_GAMECONTROLLERCONFIG`. Preserve the final value through
 PortMaster and read it from the application's process environment; an SSH shell does not
@@ -89,8 +97,7 @@ show what the application inherited.
 
 ## Capture
 
-`fbgrab` captures a fullscreen GLES port (Batocera 42, RG40XX-H). Its loading frames are
-black.
+`fbgrab` captures a fullscreen GLES port. Its loading frames are black.
 
 ## Audio
 
