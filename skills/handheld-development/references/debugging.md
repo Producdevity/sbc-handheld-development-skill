@@ -54,6 +54,7 @@ set confirm off
 set print thread-events off
 set logging file .agents/evidence/gdb-session.log
 set logging overwrite on
+# GDB 11 and older: set logging on
 set logging enabled on
 file build/debug/app
 set sysroot .agents/sysroot
