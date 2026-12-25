@@ -76,8 +76,8 @@ static const struct axis generic_gamepad_axes[] = {
 static const struct named_code rk3326_go_super_buttons[] = {
     {"face.south", BTN_SOUTH},
     {"face.east", BTN_EAST},
-    {"face.west", BTN_NORTH},
-    {"face.north", BTN_WEST},
+    {"face.west", BTN_WEST},
+    {"face.north", BTN_NORTH},
     {"shoulder.left", BTN_TL},
     {"shoulder.right", BTN_TR},
     {"trigger.left", BTN_TL2},
