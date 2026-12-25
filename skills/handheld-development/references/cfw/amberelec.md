@@ -32,7 +32,8 @@ The normal chain is `EmulationStation -> /usr/bin/runemu.py -> port launcher`.
 4. After SIGTERM to the port, EmulationStation is DRM master again.
 
 Find the port binary by `comm` (`ps -eo pid,comm`). `pgrep -f NAME` also matches
-short-lived launcher helpers, and BusyBox `pgrep -x` misses a 14-character name.
+short-lived launcher helpers. BusyBox `pgrep -x NAME` compares argv0 with its path
+(`./NAME`), so it finds nothing.
 
 New ports may need **Start -> Game Settings -> Update Gamelists** before they appear.
 
@@ -76,6 +77,11 @@ Compare `/storage/.config/emulationstation/es_input.cfg`, the legacy joystick ma
 SDL's live mapping. EmulationStation and a PortMaster application can assign different
 actions to the same raw button. Keep each press and release in one bounded remote
 action, and remove the cloned device before reporting success.
+
+## Audio
+
+Record `amixer sget Playback`, silence with `amixer -q sset Playback 0%` and restore the
+recorded level afterwards. Do not change `Playback Path`.
 
 ## Long tests
 

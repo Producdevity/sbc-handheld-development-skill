@@ -27,7 +27,8 @@ Wi-Fi connects. The `spruce` account's home is `/mnt/SDCARD`, so its key file is
 
 Measured on 4.1.2; the repair applies to 4.1-4.3. `/etc/dropbear` links to the volatile `/var/run/dropbear`. Spruce's service tries to stop
 `sshd` while the process is named `dropbear`, so its persistent `dropbearmulti` keys never
-take over port 22. Do not hide the changed fingerprint with `StrictHostKeyChecking=no`.
+take over port 22. Do not hide the changed fingerprint with `StrictHostKeyChecking=no`, and
+do not modify firmware startup without authorization.
 
 When authorized to repair it:
 
@@ -36,7 +37,7 @@ When authorized to repair it:
    copy or print the private key.
 2. Back up `spruce/scripts/network/sshFunctions.sh` and `spruce/bin/SSH/dropbear-wrapper.sh`
    on the SD card.
-3. Generate missing ED25519/RSA keys there, then stop the vendor listener with
+3. Generate missing ED25519/RSA keys in `spruce/etc/ssh/keys`, then stop the vendor listener with
    `/etc/init.d/S50dropbear stop`. Stopping `sshd` does not release its port.
 4. Start Spruce's `dropbearmulti dropbear` with explicit persistent `-r` paths and a separate
    `-P /var/run/dropbearmulti.pid`. Stop that listener by its verified PID; do not
@@ -94,7 +95,7 @@ through the firmware loop; it does not prove physical menu navigation.
 |---|---|---|
 | PyUI | only `/dev/input/event5`; a hot-plugged uinput controller does not navigate, even with the physical identity | 4.1.2 |
 | PyUI | direct `sendevent` taps on `event5` give SDL button-down events without releases, so it repeats the navigation | 4.2.0 |
-| PortMaster, older build | a uinput keyboard created before it starts, not one added later; its SDL layer ignores the physical-node events that `evtest` shows | not recorded |
+| PortMaster, older build | a uinput keyboard created before it starts, not one added later; its SDL layer ignores the physical-node events that `evtest` shows | 4.1.2 for the physical node, otherwise not recorded |
 | PortMaster 2026.10.01-0433 | a hot-plugged `xbox360` semantic gamepad; ignores a uinput keyboard | 2026-10-29 |
 | LÖVE patcher (`utils/patcher`) | also `input_event` writes to the physical `MIYOO Player1` (`BTN_EAST` 305 for A); its welcome dialog needs two A presses before the patch script starts | 4.3.4 |
 
@@ -132,6 +133,13 @@ Flip helper (BGRA for ARGB), then a BGR0 KMS download for XRGB planes.
 | armhf port through SDL's KMSDRM driver (4.6.0) | KMS capture works |
 
 A black capture with a healthy process is runtime evidence, not rendering proof.
+
+## Audio
+
+On the Flip, volume level 0 sets the ALSA `Playback Path` to `OFF` and leaves the `SPK`
+percentage as it was; any other level opens the route again (4.5.7, `set_volume` in
+`platform/tina-stock/Flip.sh`). `OFF` at level 0 is normal: do not set the route by hand.
+The saved level, 0-20, is `.vol` in `/mnt/SDCARD/Saves/flip-system.json`.
 
 ## ARMHF runtime
 
