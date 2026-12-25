@@ -35,6 +35,8 @@ Follow the exact current schema and builder rather than copying this sketch lite
 
 Check out only the port with `tools/pmsetup.sh` and build test zips with `tools/build_release.py --quick-build <port>`, as CONTRIBUTING.md describes. `build_release.py --do-check` fails on errors and on any warning, such as a genre outside PortMaster's list. It does not check image sizes, CRLF, symlinks, licenses or the size limit, and PR CI runs a script that is not in the repository, so run AGENTS.md's pre-PR checklist yourself. Do not hand-build a zip if the project already integrates those tools.
 
+Run [pmcheck](https://github.com/PortsMaster/pmcheck), the PortMaster team's packaging checker, on the test zip and, with `--pr`, on the port's source folder before submitting. Fetch the current version each time, and check each finding against the rule it cites.
+
 ## Launcher contract
 
 Use the established control-folder discovery. Then:
@@ -44,15 +46,15 @@ Use the established control-folder discovery. Then:
 3. source only documented PortMaster helpers;
 4. call `get_controls`;
 5. derive the game directory from `/$directory/ports/...`;
-6. redirect only the app's own HOME/XDG/save paths;
+6. redirect only the app's own HOME/XDG/save paths, and only after `get_controls`: `control.txt` and `get_controls` read files under `$HOME`;
 7. export `SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"` for SDL game-controller consumers;
 8. use `$GPTOKEYB2` for the exit chord and, with a `<portdir>.ini`, for key translation; classic `$GPTOKEYB` with a `.gptk` stays only in ports that already use it;
 9. call `pm_platform_helper` immediately before launching the executable;
 10. wait for the application and end through `pm_finish`.
 
-`control.txt` derives `$directory` from the launcher's own path (PortMaster 2026.06.23), so a test launcher has to be on the SD card; from `/tmp` the paths are wrong.
+muOS's `control.txt` derives `$directory` from the launcher's own path (PortMaster 2026.06.23), so a test launcher has to be on the SD card; from `/tmp` the paths are wrong.
 
-PortMaster's patcher (`PATCHER_FILE`) shows a dialogue and starts the script after A is pressed twice, and waits for A at the end. The script runs with all signals blocked: closing the patcher only shows as a failing write to stdout.
+PortMaster's patcher (`PATCHER_FILE`) shows a dialogue and starts the script after A is pressed twice, and waits for A at the end. The script inherits the signal mask of SDL's threads, which blocks HUP, INT, QUIT, PIPE, ALRM, TERM, CHLD, WINCH, VTALRM and PROF: closing the patcher only shows as a failing write to stdout.
 
 Do not add a competing trap or broad `pkill` cleanup. PortMaster owns gptokeyb cleanup and CFW-specific finalization.
 
@@ -66,8 +68,8 @@ Use `$ESUDO` instead of hardcoding `sudo`. Use `bind_directories` or `bind_files
 - Record provenance and license terms for patches, runtimes, libraries, and assets.
 - Keep 32-bit and 64-bit dependencies separate and verify the interpreter and symbol-version requirements.
 - PortMaster's Mono runtime (`mono-sgen`) exports about 15,000 LLVM symbols. A Mesa that loads `libLLVM` binds to them and Mono ports crash with SIGSEGV in `SDL_CreateWindow` (DuoDeck, Arch Mesa 26.3.1, PortMaster 2026.11.17). A Mesa built with `-Dllvm=disabled` runs them.
-- PortMaster's `renpy_8.3.4` runtime is not the official build: Python 3.12.8, Cython 3.0.11, `config.gl_enable = False`, so games draw in software (110 to 150 ms per frame on an H700). Its compiled part is from a Ren'Py commit of February or March 2025 and reads `config.mipmap`, which its 8.3.4 Python files lack; the GL renderer works once that is set (`renpy.config.mipmap = True`) together with `gl_enable`. `renpy_8.1.3` has the official 8.1.3 Python files with a separately built `librenpython.so`, and uses the GPU.
-- Ren'Py's `librenpython.so` is linked to `libGL.so.1` but takes no symbols from it. SpruceOS 4.7.0 on the Miyoo Flip has no 64-bit one, so Ren'Py ports do not start there; an empty library with that soname, last in `LD_LIBRARY_PATH`, is enough.
+- PortMaster's `renpy_8.3.4` runtime is not the official build: Python 3.12.8, Cython 3.0.11, `config.gl_enable = False`, so games draw in software (130 to 175 ms per frame on an RG35XX-SP). Its compiled part is from a Ren'Py commit of February or March 2025 and reads `config.mipmap`, which its 8.3.4 Python files lack; the GL renderer works once that is set (`renpy.config.mipmap = True`) together with `gl_enable`. `renpy_8.1.3` has the official 8.1.3 Python files with a separately built `librenpython.so`, and uses the GPU.
+- `renpy_8.1.3`'s `librenpython.so` is linked to `libGL.so.1` but takes no symbols from it. SpruceOS 4.7.0 on the Miyoo Flip has only a 32-bit one, so ports on that runtime do not start there; an empty 64-bit library with that soname, last in `LD_LIBRARY_PATH`, is enough. `renpy_8.3.4` does not need it.
 - For an in-game settings menu or a performance overlay (fps, frame time, CPU/GPU load, temperatures), use [sbc-port-overlay](https://github.com/Producdevity/sbc-port-overlay). It is a static C library with a C ABI: the port passes SDL events to it and calls it right before each buffer swap. Integration: [docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md). An engine the port does not build but that loads the system SDL2, such as PortMaster's `renpy_8.1.3`, gets it from the preload shim ([docs/api.md](https://github.com/Producdevity/sbc-port-overlay/blob/master/docs/api.md#preload-shim)). Producdevity's ports include the overlay by default; in other projects add it only when the user asks.
 
 ## Controls
@@ -152,7 +154,7 @@ define the default queues. Firmware-specific launchers may override them.
 
 ### SpruceOS
 
-SpruceOS's PortMaster integration is unofficial and its own documentation describes port compatibility as hit-or-miss. On Miyoo Flip, the current launcher keeps PortMaster under `/mnt/SDCARD/Persistent/portmaster`, ports under `/mnt/SDCARD/Roms/PORTS`, and its home under `/mnt/SDCARD/Saves/flip/home`. It replaces generated `control.txt` files when PortMaster starts, so change the source integration or the port itself, not a generated copy. Verify input, architecture, libraries, and frontend return on the device before claiming support.
+SpruceOS's PortMaster integration is unofficial and its own documentation describes port compatibility as hit-or-miss. On Miyoo Flip, the current launcher keeps PortMaster under `/mnt/SDCARD/Persistent/portmaster`, ports under `/mnt/SDCARD/Roms/ports`, and starts ports with `HOME=/mnt/SDCARD/Saves/flip/home`. It replaces generated `control.txt` files when PortMaster starts, so change the source integration or the port itself, not a generated copy. From 4.5.6 PortMaster's standard launcher header works there without a Spruce branch. Verify input, architecture, libraries, and frontend return on the device before claiming support.
 
 ## Submission matrix
 
@@ -168,10 +170,11 @@ Unsupported combinations belong in metadata and user documentation, backed by a 
 
 ## Current primary sources
 
-- <https://portmaster.games/porting.html>
-- <https://portmaster.games/packaging.html>
-- <https://portmaster.games/gptokeyb-documentation.html>
+- <https://portmaster.games/contribute/>
+- <https://portmaster.games/contribute/porting/packaging/>
+- [gptokeyb](https://github.com/PortsMaster/gptokeyb)
 - [PortMaster-New agent instructions](https://github.com/PortsMaster/PortMaster-New/blob/main/AGENTS.md) and [contributing guide](https://github.com/PortsMaster/PortMaster-New/blob/main/CONTRIBUTING.md)
+- [pmcheck](https://github.com/PortsMaster/pmcheck)
 - [gptokeyb2](https://github.com/PortsMaster/gptokeyb2)
 - [PortMaster-GUI `control.txt`](https://github.com/PortsMaster/PortMaster-GUI/blob/main/PortMaster/control.txt)
 - [PortMaster-GUI `funcs.txt`](https://github.com/PortsMaster/PortMaster-GUI/blob/main/PortMaster/funcs.txt)

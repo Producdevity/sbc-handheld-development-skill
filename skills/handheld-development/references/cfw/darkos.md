@@ -80,7 +80,7 @@ device. Use `kms_shot.py`: see [RK3326 capture](../soc/rk3326.md#capture).
 ## EGL library selection
 
 The frontend can select Mali directly with `SDL_VIDEO_EGL_DRIVER=libEGL.so`, while
-`libEGL.so.1` resolves to GLVND. The two keep separate current-display state. A port
+`libEGL.so.1` can resolve to GLVND. The two keep separate current-display state. A port
 that loads EGL functions itself must use the same implementation as SDL; otherwise SDL
 creates its window, and guest-context setup reports no current EGL display. Inspect the
 resolved library paths before changing drivers or bundling replacements.

@@ -62,10 +62,6 @@ alias. It reports `DEVICE_NAME=RG351MP` on an R36S.
 One `BTN_EAST` press written to `GO-Super Gamepad` (`/dev/input/event2`, `a:b1` in
 PortMaster's mapping) advances the patcher, which waits for A twice before patching.
 
-PortMaster's launcher logs a failed attempt to restart the absent
-`oga_events.service` on exit. EmulationStation stays active, so this is not a failed
-restoration.
-
 ## Input
 
 A generic keyboard arrow opens EmulationStation's input configuration instead of

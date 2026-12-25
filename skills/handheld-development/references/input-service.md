@@ -12,7 +12,7 @@ firmware ownership/cleanup path.
 | [`semantic_input.c`](../scripts/semantic_input.c) | Persistent gamepad, keyboard, or pointer with a local command socket |
 | [`run_input_sequence.py`](../scripts/run_input_sequence.py) | Runs and records a bounded semantic timeline |
 | [`input_sequence_plan.py`](../scripts/input_sequence_plan.py) | Validates and normalizes plans |
-| [`input-sequence.schema.json`](../schemas/input-sequence.schema.json) | Plan contract for editors and CI |
+| [`input-sequence.schema.json`](../schemas/input-sequence.schema.json) | Plan format for editors |
 | [`input-sequence.json`](../examples/input-sequence.json) | Gamepad plan example |
 | [`pointer-sequence.json`](../examples/pointer-sequence.json) | Pointer plan example |
 
@@ -90,7 +90,7 @@ The GUID can differ across SDL versions and joystick backends even when the uinp
 
 ## Timed plans
 
-The JSON Schema is the contract for humans, editors, CI, and the runner. Validate a plan, then pass an adapter after `--`:
+The JSON Schema describes the plan format for people and editors; the runner enforces the same rules in `input_sequence_plan.py`. Validate a plan, then pass an adapter after `--`:
 
 ```sh
 python3 run_input_sequence.py input-sequence.json --dry-run
