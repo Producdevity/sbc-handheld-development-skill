@@ -5,16 +5,16 @@ import unittest
 
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "scripts"))
+SKILL_ROOT = Path(__file__).resolve().parents[1] / "skills/handheld-development"
+sys.path.insert(0, str(SKILL_ROOT / "scripts"))
 
 from input_sequence_plan import PlanError, load_plan
 
 
 class InputSequencePlanTest(unittest.TestCase):
     def test_shipped_examples_load(self) -> None:
-        gamepad = load_plan(ROOT / "examples" / "input-sequence.json")
-        pointer = load_plan(ROOT / "examples" / "pointer-sequence.json")
+        gamepad = load_plan(SKILL_ROOT / "examples" / "input-sequence.json")
+        pointer = load_plan(SKILL_ROOT / "examples" / "pointer-sequence.json")
         self.assertEqual(gamepad.name, "gamepad-input-sequence")
         self.assertEqual(pointer.steps[0]["action"], "move")
 

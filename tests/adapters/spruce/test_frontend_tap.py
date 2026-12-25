@@ -5,8 +5,8 @@ import tempfile
 import unittest
 
 
-ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "scripts" / "adapters" / "spruce" / "frontend_tap.sh"
+SKILL_ROOT = Path(__file__).resolve().parents[3] / "skills/handheld-development"
+SCRIPT = SKILL_ROOT / "scripts" / "adapters" / "spruce" / "frontend_tap.sh"
 
 
 class SpruceFrontendTapTest(unittest.TestCase):

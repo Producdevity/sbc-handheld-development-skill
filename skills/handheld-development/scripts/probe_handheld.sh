@@ -54,7 +54,7 @@ section system
 printf 'kernel=%s\n' "$(uname -r 2>/dev/null || true)"
 printf 'machine=%s\n' "$(uname -m 2>/dev/null || true)"
 if [ -r /etc/os-release ]; then
-  sed -n '/^\(ID\|ID_LIKE\|NAME\|PRETTY_NAME\|VERSION\|VERSION_ID\|OS_NAME\|OS_VERSION\|OS_BUILD\)=/p' /etc/os-release
+  sed -n '/^\(ID\|ID_LIKE\|NAME\|PRETTY_NAME\|VERSION\|VERSION_ID\|OS_NAME\|OS_VERSION\|OS_BUILD\|BUILD_ID\|HW_DEVICE\)=/p' /etc/os-release
 fi
 if [ -r /usr/share/plymouth/themes/text.plymouth ]; then
   sed -n 's/^title=/cfw_title=/p' /usr/share/plymouth/themes/text.plymouth | sed -n '1p'
@@ -91,6 +91,8 @@ for path in \
   /opt/tools/PortMaster \
   /roms/ports/PortMaster \
   /roms2/ports/PortMaster \
+  /roms/tools/PortMaster \
+  /roms2/tools/PortMaster \
   /storage/roms/ports/PortMaster \
   /userdata/system/.local/share/PortMaster \
   /mnt/SDCARD/Persistent/portmaster/PortMaster \
@@ -115,7 +117,7 @@ if command -v ps >/dev/null 2>&1; then
     ps -ef 2>/dev/null
   else
     ps 2>/dev/null
-  fi | awk 'BEGIN {IGNORECASE=1} /emulationstation|frontend\.sh|muxfrontend|muxlaunch|sway|weston|portmaster|mainui|principal\.sh/ && !/awk/ {print}' || true
+  fi | awk '/[Ee]mulation[Ss]tation|frontend\.sh|muxfrontend|muxlaunch|sway|weston|kwin|gamescope|[Pp]ort[Mm]aster|[Mm]ain[Uu][Ii]|principal\.sh/ && !/awk/ {print}' || true
 fi
 for path in \
   /run/muos/system/foreground_process \

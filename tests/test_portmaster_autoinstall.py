@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "resolve_portmaster_autoinstall.sh"
+SCRIPT = Path(__file__).resolve().parents[1] / "skills/handheld-development/scripts" / "resolve_portmaster_autoinstall.sh"
 
 
 class PortMasterAutoinstallTest(unittest.TestCase):

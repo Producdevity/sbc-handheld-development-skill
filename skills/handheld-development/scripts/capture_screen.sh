@@ -47,6 +47,15 @@ find_wayland_environment() {
   '
 }
 
+# Mapping /dev/fb0 can crash the RK3326 4.4 kernel during a display mode change.
+fbdev_capture_can_crash() {
+  ssh "$host" '
+    tr "\000" "\n" </proc/device-tree/compatible 2>/dev/null | grep -q rk3326 || exit 1
+    case "$(uname -r)" in 4.4.*) ;; *) exit 1 ;; esac
+    ! grep -qi amberelec /etc/os-release
+  '
+}
+
 remote="/tmp/handheld-capture-$$.png"
 local_tmp="${output}.tmp.$$"
 cleanup() {
@@ -85,6 +94,15 @@ if [ "$method" = auto ]; then
     ')
   fi
 fi
+
+case "$method" in
+  fbgrab | ffmpeg-fbdev)
+    if fbdev_capture_can_crash; then
+      echo "$method can crash the kernel on $host; use kms_shot.py" >&2
+      exit 1
+    fi
+    ;;
+esac
 
 case "$method" in
   spruce-kms)

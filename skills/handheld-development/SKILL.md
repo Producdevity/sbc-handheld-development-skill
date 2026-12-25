@@ -1,6 +1,6 @@
 ---
 name: handheld-development
-description: Develop, package, debug and validate native Linux ARM handheld apps and PortMaster ports. Use for firmware-aware deployment and launch, controller mapping, profiling and capture on muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC and related firmware.
+description: Develop, package, debug and validate native Linux ARM handheld apps and PortMaster ports. Use for firmware-aware deployment and launch, controller mapping, profiling and capture on muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC, DuoDeck and related firmware.
 license: MIT
 ---
 
@@ -29,6 +29,12 @@ missing. Bound those searches with `--include-temp`, age, category and project
 filters rather than scanning all temporary files.
 
 ## Choose the reference
+
+Start with the target: look it up in [devices.md](references/devices.md), then read its SoC
+page, its CFW page and its device page if it has one. If the device or firmware is missing,
+follow [unlisted devices](references/devices.md#unlisted-device-or-firmware).
+
+Then pick the task:
 
 - **Port/package work:** [portmaster.md](references/portmaster.md).
 - **Device launch, deployment, capture or logs:** [device-operations.md](references/device-operations.md).
@@ -64,7 +70,7 @@ Validate behavior through the firmware frontend. Directly executing a port's
 audio and cleanup. Use direct launches only for isolated diagnostics with a
 known frontend suspend/restore path, and label that evidence accordingly.
 Launch through the frontend's own entry point when the CFW has one (see
-[programmatic launch](references/device-operations.md#frontend-owned-launch));
+[launch entry points](references/device-operations.md#frontend-owned-launch));
 it keeps the normal launcher path without screen capture or key injection.
 
 ## Input and automation
@@ -115,7 +121,11 @@ or a performance improvement.
 
 ## Maintaining this skill
 
-When work verifies a device, CFW or PortMaster fact this skill lacks or states
-wrongly, fix the most specific reference and commit it in this repository.
-Follow [CONTRIBUTING.md](CONTRIBUTING.md): only reproduced facts, scoped to the
+Without write access to the skill's repository, offer the user a drafted entry or
+correction as in [share a device](references/devices.md#share-a-device). Never submit it
+unasked.
+
+When maintaining the repository, and work verifies a device, CFW or PortMaster fact the
+skill lacks or states wrongly, fix the most specific reference and commit it there.
+Follow [CONTRIBUTING.md](https://github.com/Producdevity/sbc-handheld-development-skill/blob/master/CONTRIBUTING.md): only reproduced facts, scoped to the
 device and firmware build, written as briefly as the existing text.

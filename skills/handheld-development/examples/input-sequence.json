@@ -11,7 +11,7 @@
     {"action": "hold", "control": "face.east", "duration_ms": 800},
     {
       "action": "chord",
-      "controls": ["button.back", "button.start"],
+      "controls": ["shoulder.left", "shoulder.right"],
       "duration_ms": 1000
     },
     {"action": "axis", "control": "stick.left.x", "value": 1, "duration_ms": 500},

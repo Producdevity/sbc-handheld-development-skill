@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io/specification) for developing, packaging,
 debugging and testing native Linux ARM handheld apps and PortMaster ports.
-It includes guidance for muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS and AmberELEC,
+It includes guidance for muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC and DuoDeck,
 plus bounded input automation, screen capture, controller probes and validation
 helpers. Support and test coverage depend on the actual device and firmware.
 
@@ -21,25 +21,37 @@ Invoke it with `$handheld-development` or ask for Linux handheld port work.
 
 The command follows the [official installation reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md#skills-add).
 
-The repository root is the skill directory: `SKILL.md`, references, helpers,
-tests, examples, schemas and Codex UI metadata live alongside this README.
+Only [`skills/handheld-development`](skills/handheld-development) is installed:
+`SKILL.md`, references, helper scripts, examples and schemas. This README, the
+contribution guide, tests and CI stay in the repository.
 
 ## Develop from a checkout
 
-Keep one checkout in your agent's skills directory. Point optional workspace
-shortcuts at that checkout so manual and agent edits change the same files.
-
-If the skills directory belongs to a dotfiles repository, use a submodule from
-that repository's root:
+Clone the repository anywhere and link the skill folder into your agent's skills
+directory, so agent and manual edits change the same files:
 
 ```sh
-git submodule add -b master git@github.com:Producdevity/sbc-handheld-development-skill.git .agents/skills/handheld-development
+git clone https://github.com/Producdevity/sbc-handheld-development-skill.git
+mkdir -p ~/.claude/skills
+ln -s "$PWD/sbc-handheld-development-skill/skills/handheld-development" ~/.claude/skills/handheld-development
 ```
 
-Preserve an existing installation before converting it. Edit and commit skill
-files inside the submodule; dotfiles tracks `.gitmodules` and the skill's commit
-reference. Keep the installed directory real and `SKILL.md` a regular file
-when required by the agent's sandbox.
+Move an existing `handheld-development` folder out of the skills directory
+first. A dotfiles repository can hold the checkout as a submodule and track the
+link. If the agent's sandbox needs a real directory, install with the skills CLI
+instead of a link.
+
+### Update an older checkout
+
+`SKILL.md` used to sit in the repository root. If the checkout or submodule itself is
+your `handheld-development` skill folder, the agent no longer finds the skill after a
+pull: move the checkout elsewhere and link the skill folder as above.
+
+## Report a device
+
+[devices.md](skills/handheld-development/references/devices.md) lists the known handhelds. If
+yours is missing, ask your agent to draft an entry, or follow
+[Report a device](CONTRIBUTING.md#report-a-device).
 
 ## Requirements
 
@@ -50,7 +62,7 @@ firmware; this repository does not bundle binaries, drivers or game assets.
 
 ## Validate
 
-From the repository root:
+From the repository root, with Python 3.10 or newer as `python3`:
 
 ```sh
 python3 -m venv .venv
