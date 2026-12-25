@@ -22,7 +22,7 @@ launch, install or input call, check the device's state first.
 
 ## Firmware
 
-- [SpruceOS](../cfw/spruce.md), measured on 4.1.2 to 4.6.0.
+- [SpruceOS](../cfw/spruce.md)
 
 Sources: [hardware research](https://github.com/Zetarancio/Miyoo-Flip-Mainline-Linux-Reverse-Engineering),
 [Surwish Miyoo Flip adaptation](https://github.com/Surwish/Surwish-Miyoo-Flip).
