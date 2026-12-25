@@ -2,7 +2,7 @@
 
 An [Agent Skill](https://agentskills.io/specification) for developing, packaging,
 debugging and testing native Linux ARM handheld apps and PortMaster ports.
-It includes guidance for muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS and AmberELEC,
+It includes guidance for muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC and DuoDeck,
 plus bounded input automation, screen capture, controller probes and validation
 helpers. Support and test coverage depend on the actual device and firmware.
 
@@ -32,12 +32,20 @@ directory, so agent and manual edits change the same files:
 
 ```sh
 git clone https://github.com/Producdevity/sbc-handheld-development-skill.git
+mkdir -p ~/.claude/skills
 ln -s "$PWD/sbc-handheld-development-skill/skills/handheld-development" ~/.claude/skills/handheld-development
 ```
 
 Move an existing `handheld-development` folder out of the skills directory
 first. A dotfiles repository can hold the checkout as a submodule and track the
-link.
+link. If the agent's sandbox needs a real directory, install with the skills CLI
+instead of a link.
+
+### Update an older checkout
+
+`SKILL.md` used to sit in the repository root. If the checkout or submodule itself is
+your `handheld-development` skill folder, the agent no longer finds the skill after a
+pull: move the checkout elsewhere and link the skill folder as above.
 
 ## Report a device
 
@@ -54,7 +62,7 @@ firmware; this repository does not bundle binaries, drivers or game assets.
 
 ## Validate
 
-From the repository root:
+From the repository root, with Python 3.10 or newer as `python3`:
 
 ```sh
 python3 -m venv .venv

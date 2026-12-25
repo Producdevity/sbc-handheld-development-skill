@@ -1,6 +1,6 @@
 ---
 name: handheld-development
-description: Develop, package, debug and validate native Linux ARM handheld apps and PortMaster ports. Use for firmware-aware deployment and launch, controller mapping, profiling and capture on muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC and related firmware.
+description: Develop, package, debug and validate native Linux ARM handheld apps and PortMaster ports. Use for firmware-aware deployment and launch, controller mapping, profiling and capture on muOS, KNULLI, ROCKNIX, SpruceOS, dArkOS, AmberELEC, DuoDeck and related firmware.
 license: MIT
 ---
 

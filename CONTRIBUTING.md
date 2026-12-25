@@ -46,7 +46,8 @@ A device or firmware missing from `references/devices.md` can be added without a
 maintainer owning it. An agent may draft the entry; the person who ran the device
 decides whether to submit it.
 
-1. Run `scripts/probe_handheld.sh` on the device.
+1. From the repository root, run
+   `ssh HOST sh -s < skills/handheld-development/scripts/probe_handheld.sh`.
 2. Add a row under **Reported** in `references/devices.md`:
 
    | Device | SoC | Firmware and build | What was run |
