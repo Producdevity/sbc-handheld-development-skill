@@ -11,17 +11,17 @@ first.
 
 ## Paths by build
 
-| | 2508.4 | 2606.0 |
-|---|---|---|
-| Launch request | `/tmp/rom_go` | `/run/muos/content` |
-| Governor, control scheme | `/tmp/gov_go`, `/tmp/con_go` | `/run/muos/governor`, `/run/muos/controller` |
-| Quit handshake | `/tmp/safe_quit` | `/run/muos/safe_quit` |
-| Content configs | `/opt/muos/share/info/core/<System>/<Name>.cfg` | `/opt/muos/share/info/content/<System>/<Name>.cfg` |
-| Layout setting | `settings/advanced/swap` | `settings/remap/layout` |
-| External launcher | `ext-general.sh` | |
+| | 2508.4 | 2601.0 | 2606.0 |
+|---|---|---|---|
+| Launch request | `/tmp/rom_go` | `/tmp/rom_go` | `/run/muos/content` |
+| Governor | `/tmp/gov_go` | `/tmp/gov_go` | `/run/muos/governor` |
+| Control scheme | `/tmp/con_go` | `/tmp/con_go` | `/run/muos/controller` |
+| Quit handshake | `/tmp/safe_quit` | `/tmp/safe_quit` | `/run/muos/safe_quit` |
+| Content configs, below `/opt/muos/share/info/` | `core/<System>/<Name>.cfg` | `content/<System>/<Name>.cfg` | `content/<System>/<Name>.cfg` |
+| Layout setting | `settings/advanced/swap` | `settings/advanced/swap` | `settings/remap/layout` |
+| External launcher | `ext-general.sh` | `ext-general.sh` | |
 
-2601.0 uses `/tmp/rom_go`, `/tmp/safe_quit` and `settings/advanced/swap`. On 2606.0,
-writing `/tmp/rom_go` launches nothing.
+On 2606.0, writing `/tmp/rom_go` launches nothing.
 
 ## Launch
 
@@ -35,7 +35,7 @@ The frontend writes `<Name>.cfg` on the item's first menu launch. The request is
 that file, plus `<Name>.gov`/`.con` or the folder's `core.gov`/`core.con`. For 2508.4:
 
 ```sh
-CFG=/opt/muos/share/info/core/Ports/<Name>.cfg
+CFG="/opt/muos/share/info/core/Ports/<Name>.cfg"   # 2601.0: info/content
 MUX=$(pidof muxfrontend)
 [ -s "$CFG" ] && [ -n "$MUX" ] && [ ! -e /tmp/rom_go ] && ! pgrep -f "mux/launch.s[h]" >/dev/null || exit 1
 cat "$CFG" >/tmp/rom_go
@@ -48,7 +48,9 @@ kill -USR1 "$MUX"
 ```
 
 On 2508.4 (RG35XX-H) this gives correct rendering and controls and a normal exit back to the
-launcher. On 2606.0 use that build's paths and gate on `[ ! -s /run/muos/content ]` instead.
+launcher. On 2606.0 write the config to `/run/muos/content`, `.gov` to
+`/run/muos/governor` and `.con` to `/run/muos/controller`, create `/run/muos/safe_quit`,
+and gate on `[ ! -s /run/muos/content ]`.
 
 - `launch.sh` reads the request as name, core, assignment, two unused lines, launcher,
   root, subdir and file: the line order of an installed `<Name>.cfg` (2606.0).
@@ -87,7 +89,7 @@ dispatcher's exit handshake during cleanup. Handshake paths vary by build.
 | | 2508.4, RG35XX-H | 2601.0, RG35XX-SP | 2606.0, RG35XX-H |
 |---|---|---|---|
 | Node named `muOS-Keys` | not recorded | `event1` | `event3` |
-| Codes | not recorded | `a=304 b=305 x=307 y=306`, D-pad on ABS 16/17 | 304=`b`, 305=`a`, 308=`x`, 314=`back`, 315=`start`, 316=`guide`; D-pad `ABS_HAT0X`/`ABS_HAT0Y` |
+| Codes | not recorded | `a=304 b=305 x=307 y=306 l1=308 r1=309 l2=314 r2=315 select=310 start=311`, D-pad on ABS 16/17 | 304=`b`, 305=`a`, 308=`x`, 314=`back`, 315=`start`, 316=`guide`; D-pad `ABS_HAT0X`/`ABS_HAT0Y` |
 | Code source | | `/opt/muos/device/config/input/code/{button,dpad}/` | system SDL 2.28.5 order; the `code/` directory does not exist (`db2a3bd0`) |
 | SDL `guide` | | 312 (the Menu key) | 316 |
 
@@ -98,9 +100,9 @@ dispatcher's exit handshake during cleanup. Handshake paths vary by build.
 - On 2601.0, `settings/advanced/swap=1` swaps the frontend actions relative to the code
   names: 305 confirms, 304 goes back, 307 runs the footer's Y action. Footer labels name
   actions, not codes. PortMaster's patcher on that device also takes 305 as A.
-- On 2606.0, holding 314+315 makes gptokeyb exit the port to the frontend. The exit also
-  ends the injecting SSH session and leaves both keys held: release them from a new
-  session.
+- Holding Back+Start (310+311 on 2601.0, 314+315 on 2606.0) makes gptokeyb exit the port to
+  the frontend. On 2606.0 the exit also ends the injecting SSH session and leaves both keys
+  held: release them from a new session.
 - `muOS-Input-Source` lists handler `event1` on 2606.0 but has no `/dev/input/event1` node.
 - `dpad_swap` switches the D-pad and stick in hardware or firmware. It is not the
   face-button layout.
