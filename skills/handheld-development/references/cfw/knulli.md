@@ -22,8 +22,8 @@ differ between releases, so probe first. Over SSH:
 2. After installing or renaming an item, `GET /reloadgames`. It runs asynchronously on the
    UI thread.
 3. `curl -s -m 5 -d '/userdata/roms/ports/<Name>.sh' http://127.0.0.1:1234/launch`.
-   The body must equal a loaded gamelist entry's full or relative path. A match launches
-   through the normal launcher. An unknown path gets an empty reply and launches nothing.
+   The body must be a loaded entry's absolute path. The reply is empty even for an unknown
+   path.
    For a name with an apostrophe, send the path on stdin with `-d @-`.
 4. Confirm with `GET /runningGame` and the process tree. Exit through the application;
    `GET /emukill` is the fallback.

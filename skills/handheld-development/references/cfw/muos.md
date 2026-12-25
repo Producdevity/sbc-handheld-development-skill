@@ -19,7 +19,7 @@ first.
 | Quit handshake | `/tmp/safe_quit` | `/tmp/safe_quit` | `/run/muos/safe_quit` |
 | Content configs, below `/opt/muos/share/info/` | `core/<System>/<Name>.cfg` | `content/<System>/<Name>.cfg` | `content/<System>/<Name>.cfg` |
 | Layout setting | `settings/advanced/swap` | `settings/advanced/swap` | `settings/remap/layout` |
-| External launcher | `ext-general.sh` | `ext-general.sh` | |
+| External launcher | `ext-general.sh` | `ext-general.sh` | `ext-general.sh` |
 
 On 2606.0, writing `/tmp/rom_go` launches nothing.
 
@@ -54,13 +54,13 @@ and gate on `[ ! -s /run/muos/content ]`.
 
 - `launch.sh` reads the request as name, core, assignment, two unused lines, launcher,
   root, subdir and file: the line order of an installed `<Name>.cfg` (2606.0).
-- `launch.sh` clears the framebuffer, applies the governor and control scheme, and
+- `launch.sh` applies the governor and control scheme, and
   restores framebuffer mode, gptokeyb and rumble afterwards. Running a port's `.sh` from
   SSH skips all of that while `muxfrontend` keeps the display and input.
 - Do not restart the loop with `FRONTEND stop`/`start` from SSH: the new `frontend.sh`
   inherits the SSH environment.
 - Use `pidof muxfrontend`. BusyBox `pgrep -x` matches argv0, which is the full path, so
-  `pgrep -x muxfrontend` (also used by `GET_FRONTEND_PIDS`) finds nothing.
+  `pgrep -x muxfrontend` finds nothing.
 - On 2601.0 (RG35XX-SP) `muxfrontend` sometimes ignores USR1 (main thread blocked in a
   futex). With `/tmp/rom_go` and `/tmp/safe_quit` staged, `kill -9` of `muxfrontend` lets
   `frontend.sh` run the loader.
@@ -129,7 +129,7 @@ can be classified differently from the physical one or become an extra device.
 On 2508.4, `muxfrontend` does not open uinput or evemu devices created after it started,
 even with a matching name and capability set.
 
-1. Use the node it already has open, `muOS-Keys`. 2508.4 ships `evemu-describe`,
+1. Use the node it already has open, `muOS-Keys`. 2601.0 and 2606.0 ship `evemu-describe`,
    `evemu-device`, `evemu-record`, `evemu-play`, `evemu-event` and `evtest`; check other
    images with the capability probe.
 2. Inject one press/release pair at a time with `--sync`, using codes recorded for that
@@ -185,15 +185,12 @@ headphones: `/run/muos/headphones` marks them as active, and the levels are in
 ## Governor
 
 - `muhotkey` sets the CPU governor to `powersave` (480 MHz on H700) after
-  `/opt/muos/config/settings/power/idle_display` seconds without input, also while a
-  port runs: 120 on the RG35XX-SP's 2601.0, 1800 on the RG35XX-H's 2606.0. A long
-  unattended job or benchmark then runs at about a third of its speed. Log the governor
-  or `scaling_cur_freq` during such a run. Writing the former governor back to
-  `policy0/scaling_governor` holds.
-- The default governor differs too: `ondemand` on the RG35XX-SP's 2601.0, `schedutil`
-  on the RG35XX-H's 2606.0. In one 20-minute game run on the SP, `ondemand` averaged
-  1200 MHz and `schedutil` 1508 MHz, without fewer slow frames. Record both before
-  comparing devices.
+  `/opt/muos/config/settings/power/idle_display` seconds without input (default 120), also
+  while a port runs. A long unattended job or benchmark then runs at about a third of its
+  speed. Log the governor or `scaling_cur_freq` during such a run. Writing the former
+  governor back to `policy0/scaling_governor` holds.
+- The default governor differs too: `ondemand` on the RG35XX-SP's 2601.0, `schedutil` on the
+  RG35XX-H's 2606.0. Record both before comparing devices.
 
 ## Wi-Fi drops
 
@@ -223,9 +220,10 @@ Record `/etc/os-release` and the board name, then read only the files that build
 
 - `/opt/muos/script/mux/frontend.sh`: the frontend loop and content-loader trigger;
 - `/opt/muos/script/mux/launch.sh`: request parsing, launcher selection and cleanup;
-- the assignment INI under `/opt/muos/share/info/assign/` and the external launcher,
+- the assignment under `/opt/muos/share/info/` (`assign/`; `manifest/core.json` on
+  2606.0) and the external launcher,
   commonly under `/opt/muos/script/launch/`;
-- the SDL environment function in `/opt/muos/script/var/func.sh`;
+- the SDL environment function in `/opt/muos/script/var/`;
 - PortMaster's `control.txt` and `mod_muOS.txt`, which records the foreground executable for
   some PortMaster integrations;
 - the active controller database and its symlink target;

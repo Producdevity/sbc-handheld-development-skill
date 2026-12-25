@@ -20,7 +20,7 @@ Do not collect home directories, shell environments, SSH material, Wi-Fi profile
 
 [probe_handheld.sh](../scripts/probe_handheld.sh) provides a conservative stdout-only baseline. Extend a project copy only when a task needs more evidence; do not turn the global probe into a dump of every file on the device.
 
-Treat PortMaster's `device_info.txt` as executable shell, not a read-only data file. Inspect the installed version before sourcing it: current versions write a report under `$HOME`, and their SDL resolution probe depends on the active compositor environment. When its values are needed for diagnostics, use a temporary `HOME` and the frontend's measured SDL/Wayland environment. A plain SSH shell can otherwise return a fallback resolution that does not match the display.
+Treat PortMaster's `device_info.txt` as executable shell, not a read-only data file. Inspect the installed version before sourcing it: versions up to 0.1.15 write a report under `$HOME`, 0.2.x writes and reuses `device_info_<CFW>_<device>.env` in the PortMaster folder, and their SDL resolution probe depends on the active compositor environment. When its values are needed for diagnostics, run a temporary copy with `HOME` and `controlfolder` set to temporary folders and the frontend's measured SDL/Wayland environment. A plain SSH shell can otherwise return a fallback resolution that does not match the display.
 
 ## Frontend-owned launch
 
@@ -92,7 +92,7 @@ This is not a substitute for identifying the active compositor or DRM plane.
 
 An immediate black capture can also be a normal startup frame. If the process chain is healthy, take a short bounded series of delayed captures before changing launch or capture methods. Record each timestamp; do not silently discard the early frame.
 
-The available method changes by firmware version; see the CFW page. Older muOS builds exposed PNG capture as `mufbset -g`, while current builds may use the same name only for display-mode configuration. Check the installed command's help before using `-g`.
+The available method changes by firmware version; see the CFW page. muOS 2606.0 has PNG capture as `mufbset -g`; older builds may use the same name only for display-mode configuration. Check the installed command's help before using `-g`.
 
 [`capture_screen.sh`](../scripts/capture_screen.sh) wraps the measured fbdev methods and Sway/`grim` for host-side use:
 
