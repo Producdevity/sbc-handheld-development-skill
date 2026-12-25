@@ -74,7 +74,8 @@ muting.
 
 ## Capture
 
-Use `kms_shot.py`, not `fbgrab`: see [RK3326 capture](../soc/rk3326.md#capture).
+Do not use `fbgrab` or `ffmpeg -f fbdev`: a capture during a display mode change can hang the
+device. Use `kms_shot.py`: see [RK3326 capture](../soc/rk3326.md#capture).
 
 ## EGL library selection
 

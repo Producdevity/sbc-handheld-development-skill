@@ -59,10 +59,14 @@ Choose the method that captures the application actually being tested:
 1. firmware-native screenshot helper;
 2. compositor-native capture, such as `grim` under Sway;
 3. `fbgrab` for a live fbdev target;
-4. `ffmpeg` with its `fbdev` input when the framebuffer is readable (not on
-   [RK3326 4.4 kernels](soc/rk3326.md#capture), where mapping it can crash the kernel);
+4. `ffmpeg` with its `fbdev` input when the framebuffer is readable;
 5. a CFW-specific framebuffer helper with its required library environment;
 6. application-owned readback only for renderer diagnostics.
+
+Items 3 and 4 map `/dev/fb0`, which can crash
+[RK3326 4.4 kernels](soc/rk3326.md#capture) during a launch or exit. Use
+[`kms_shot.py`](../scripts/kms_shot.py) there. AmberELEC allows `fbgrab` outside launch and
+exit.
 
 Verify that the output exists, is non-empty, has current timestamps, and depicts the intended state. A black image may mean a blank framebuffer while another plane or compositor contains the game.
 
@@ -96,7 +100,7 @@ The available method changes by firmware version; see the CFW page. Older muOS b
 capture_screen.sh HOST evidence/current.png
 ```
 
-It uses `mufbset` only when the installed command advertises `-g`. For Sway it reads `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY` only from a running compositor or EmulationStation process and verifies the socket before invoking `grim`. It does not enable ROCKNIX's optional screenshot service or claim to support every compositor.
+It uses `mufbset` only when the installed command advertises `-g`. For Sway it reads `XDG_RUNTIME_DIR` and `WAYLAND_DISPLAY` only from a running compositor or EmulationStation process and verifies the socket before invoking `grim`. It refuses fbdev capture on RK3326 4.4 kernels other than AmberELEC's. It does not enable ROCKNIX's optional screenshot service or claim to support every compositor.
 
 ## Logs and process evidence
 

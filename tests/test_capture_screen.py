@@ -149,6 +149,40 @@ cp "$CAPTURE_FIXTURE" "$destination"
             self.assertIn("captured method=fbgrab", result.stdout)
             self.assertIn("capture=/mnt/SDCARD/spruce/bin64/fbgrab", Path(env["SSH_LOG"]).read_text())
 
+    def test_refuses_fbdev_capture_where_it_can_crash_the_kernel(self):
+        for method in ("auto", "fbgrab", "ffmpeg-fbdev"):
+            with self.subTest(method=method), tempfile.TemporaryDirectory() as temp_dir:
+                temp = Path(temp_dir)
+                bin_dir = temp / "bin"
+                bin_dir.mkdir()
+                ssh = bin_dir / "ssh"
+                ssh.write_text(
+                    """#!/bin/sh
+shift
+printf '%s\\n' "$1" >> "$SSH_LOG"
+case "$1" in
+  *"command -v grim"*) exit 1 ;;
+  *"echo fbgrab"*) echo fbgrab ;;
+  *) exit 0 ;;
+esac
+""",
+                    encoding="utf-8",
+                )
+                ssh.chmod(0o755)
+                env = os.environ.copy()
+                env["PATH"] = f"{bin_dir}:{env['PATH']}"
+                env["SSH_LOG"] = str(temp / "ssh.log")
+                result = subprocess.run(
+                    [str(CAPTURE_SCREEN), "rk3326-test", str(temp / "capture.png"), method],
+                    capture_output=True,
+                    text=True,
+                    env=env,
+                )
+
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("use kms_shot.py", result.stderr)
+                self.assertNotIn("handheld-capture-", Path(env["SSH_LOG"]).read_text().replace("rm -f '/tmp/handheld-capture-", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
